@@ -2,6 +2,8 @@
 function geometry = importGeometry(filename)
 % Load properties from Onshape Excel.
 %
+% MATLAB index = x+1
+%
 % Input:
 %   filename - Path to Excel file
 %
