@@ -18,6 +18,12 @@ raw = readcell(filename);
 
 % Columns B through E important
 % Remove unit strings
+
+% column = raw(2:end, 2);
+% textData = string(column);
+% cleanData = regexprep(textData, '[^0-9.-]', '');
+% x = str2double(cleanData);
+
 x = str2double(regexprep( ...
     string(raw(2:end, 2)), '[^0-9.-]', ''));
 
