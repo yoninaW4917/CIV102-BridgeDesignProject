@@ -67,3 +67,43 @@ xlabel('Distance along bridge (mm)');
 ylabel('Bending Moment (N mm)');
 title('Bending Moment Diagram');
 grid on;
+
+
+%% 7. Moving Train Analysis
+
+[Venv, Menv] = moving_train(x, P, axleOffsets, L);
+
+%% 8. Plot Force Envelopes
+
+figure;
+
+subplot(2, 1, 1);
+plot(x, Venv, 'b', 'LineWidth', 1.5);
+xlabel('Distance along bridge (mm)');
+ylabel('Maximum |V| (N)');
+title('Shear Force Envelope (SFE)');
+grid on;
+
+subplot(2, 1, 2);
+plot(x, Menv, 'r', 'LineWidth', 1.5);
+xlabel('Distance along bridge (mm)');
+ylabel('Maximum M (N mm)');
+title('Bending Moment Envelope (BME)');
+grid on;
+
+%% 9. Display Maximum Forces
+
+fprintf('\nMOVING TRAIN RESULTS\n');
+
+fprintf('Maximum shear force: %.2f N\n', ...
+    max(Venv));
+
+fprintf('Maximum bending moment: %.2f N mm\n', ...
+    max(Menv));
+
+% Locations of maximum values
+[~, iV] = max(Venv);
+[~, iM] = max(Menv);
+
+fprintf('Maximum shear at x = %.0f mm\n', x(iV));
+fprintf('Maximum moment at x = %.0f mm\n', x(iM));
