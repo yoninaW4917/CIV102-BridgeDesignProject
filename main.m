@@ -107,3 +107,12 @@ fprintf('Maximum bending moment: %.2f N mm\n', ...
 
 fprintf('Maximum shear at x = %.0f mm\n', x(iV));
 fprintf('Maximum moment at x = %.0f mm\n', x(iM));
+
+%{
+TODO:
+- applied bending stresses (top/bottom)
+- applied shear stress/applied glue shear stress
+- material properties
+- critical buckling stress
+- factors of safety
+%}
