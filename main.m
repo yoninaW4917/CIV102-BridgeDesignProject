@@ -3,26 +3,20 @@ clear;
 clc;
 close all;
 
-%% Import Onshape Data
+%% 1. Setup
 
-% Read Excel
-curvedData = readcell('data/Sample Curved.xlsx');
-flatData = readcell('data/Sample Flat.xlsx');
+% Find the project folder
+projectFolder = fileparts(mfilename('fullpath'));
 
-% ones with unit into numeric arrays
-toNumbers = @(col) str2double(regexprep( ...
-    string(col), '[^0-9.-]', ''));
+% Set current folder
+cd(projectFolder);
 
-%% Curved 
+% Allow access to analysis functions
+addpath(fullfile(projectFolder, 'analysis'));
 
-curved.x = toNumbers(curvedData(2:end, 2));
-curved.A = toNumbers(curvedData(2:end, 3));
-curved.I = toNumbers(curvedData(2:end, 4));
-curved.ybar = toNumbers(curvedData(2:end, 5));
+%% 2. Import Onshape Data
+curved = importGeometry( ...
+    fullfile(projectFolder, 'data', 'Sample Curved.xlsx'));
 
-%% Flat 
-
-flat.x = toNumbers(flatData(2:end, 2));
-flat.A = toNumbers(flatData(2:end, 3));
-flat.I = toNumbers(flatData(2:end, 4));
-flat.ybar = toNumbers(flatData(2:end, 5));
+flat = importGeometry( ...
+    fullfile(projectFolder, 'data', 'Sample Flat.xlsx'));
