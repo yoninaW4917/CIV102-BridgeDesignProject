@@ -14,12 +14,12 @@ function geometry = importGeometry(filename)
 %       I    - Second moment of area (mm^4)
 %       ybar - Centroidal axis coordinate (mm)
 
-raw = readcell(filename);
+raw = readcell(filename); 
 
 % Columns B through E important
 % Remove unit strings
 
-% column = raw(2:end, 2);
+% column = raw(2:end, 2); % row 2 to last row, column 2
 % textData = string(column);
 % cleanData = regexprep(textData, '[^0-9.-]', '');
 % x = str2double(cleanData);
