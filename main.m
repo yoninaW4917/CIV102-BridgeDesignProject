@@ -4,7 +4,7 @@ clc;
 close all;
 
 %% 1. Setup
-
+%boom
 % Find the project folder
 projectFolder = fileparts(mfilename('fullpath'));
 
