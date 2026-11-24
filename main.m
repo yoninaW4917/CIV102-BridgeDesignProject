@@ -231,7 +231,6 @@ grid on;
 
 %{
 TODO:
-- material properties
 - critical buckling stress
 - factors of safety
 %}
