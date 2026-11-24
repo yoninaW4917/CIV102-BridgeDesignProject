@@ -15,7 +15,7 @@ cd(projectFolder);
 addpath(fullfile(projectFolder, 'analysis'));
 
 
-%% 2. Import Onshape Data
+%% 2. Import Data
 
 curved = importGeometry( ...
     fullfile(projectFolder, 'data', 'curved', ...
@@ -28,6 +28,8 @@ flat = importGeometry( ...
     'Sample Flat.xlsx'), ...
     fullfile(projectFolder, 'data', 'flat', ...
     'Sample Flat Properties.xlsx'));
+
+material = material_properties();
 
 
 %% 3. Bridge and Train Parameters
