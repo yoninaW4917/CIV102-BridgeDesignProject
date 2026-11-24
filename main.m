@@ -17,17 +17,20 @@ addpath(fullfile(projectFolder, 'analysis'));
 
 %% 2. Import Data
 
-curved = importGeometry( ...
-    fullfile(projectFolder, 'data', 'curved', ...
-    'Sample Curved.xlsx'), ...
-    fullfile(projectFolder, 'data', 'curved', ...
-    'Sample Curved Properties.xlsx'));
+design1name = 'Sample Curved';
+design2name = 'Sample Flat';
 
-flat = importGeometry( ...
-    fullfile(projectFolder, 'data', 'flat', ...
-    'Sample Flat.xlsx'), ...
-    fullfile(projectFolder, 'data', 'flat', ...
-    'Sample Flat Properties.xlsx'));
+design1 = importGeometry( ...
+    fullfile(projectFolder, 'data', design1name, ...
+    [design1name, '.xlsx']), ...
+    fullfile(projectFolder, 'data', design1name, ...
+    [design1name, ' Properties.xlsx']));
+
+design2 = importGeometry( ...
+    fullfile(projectFolder, 'data', design2name, ...
+    [design2name, '.xlsx']), ...
+    fullfile(projectFolder, 'data', design2name, ...
+    [design2name, ' Properties.xlsx']));
 
 material = material_properties();
 
@@ -35,7 +38,7 @@ material = material_properties();
 %% 3. Bridge and Train Parameters
 
 L = 1200;                   % Support span (mm)
-x = curved.x;               % Positions along bridge (mm)
+x = design1.x;               % Positions along bridge (mm)
 
 % Load Case 2: Base case (452 N)
 % P = [91, 91, 67.5, 67.5, 67.5, 67.5];
@@ -128,11 +131,11 @@ fprintf('Maximum moment at x = %.0f mm\n', x(iM));
 
 % Curved bridge
 [sigmaTopCurved, sigmaBottomCurved] = ...
-    bending_stress(Menv, curved);
+    bending_stress(Menv, design1);
 
 % Flat bridge
 [sigmaTopFlat, sigmaBottomFlat] = ...
-    bending_stress(Menv, flat);
+    bending_stress(Menv, design2);
 
 %% 11. Display Maximum Bending Stresses
 
@@ -183,11 +186,11 @@ grid on;
 
 % Curved bridge
 [tauCentCurved, tauGlueCurved] = ...
-    shear_stress(Venv, curved);
+    shear_stress(Venv, design1);
 
 % Flat bridge
 [tauCentFlat, tauGlueFlat] = ...
-    shear_stress(Venv, flat);
+    shear_stress(Venv, design2);
 
 %% 14. Display Maximum Shear Stresses
 
