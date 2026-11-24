@@ -289,6 +289,7 @@ plot(x, curvedFOS.FOS_tens, 'b');
 hold on;
 plot(x, flatFOS.FOS_tens, 'r--');
 yline(1, 'k:');
+ylim([0, max([min(curvedFOS.FOS_tens), min(flatFOS.FOS_tens)]) * 10])
 title('Flexural Tension FOS');
 legend('Curved', 'Flat');
 xlabel('Position (mm)');
@@ -301,6 +302,7 @@ plot(x, curvedFOS.FOS_comp, 'b');
 hold on;
 plot(x, flatFOS.FOS_comp, 'r--');
 yline(1, 'k:');
+ylim([0, max([min(curvedFOS.FOS_comp), min(flatFOS.FOS_comp)]) * 10])
 title('Flexural Compression FOS');
 xlabel('Position (mm)');
 ylabel('FOS');
