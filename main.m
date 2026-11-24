@@ -38,7 +38,12 @@ L = 1200;                   % Support span (mm)
 x = curved.x;               % Positions along bridge (mm)
 
 % Load Case 2: Base case (452 N)
-P = [91, 91, 67.5, 67.5, 67.5, 67.5];
+% P = [91, 91, 67.5, 67.5, 67.5, 67.5];
+
+% Load Case 2: Further Passes
+P_total = 900;
+P_lighter = P_total/3.629;
+P = [P_lighter/2 * 1.1, P_lighter/2 * 1.1, P_lighter/2, P_lighter/2, P_lighter/2 * 1.529, P_lighter/2 * 1.529];
 
 % Axle positions relative to first axle (mm)
 axleOffsets = [0, 176, 340, 516, 680, 856];
@@ -289,7 +294,7 @@ plot(x, curvedFOS.FOS_tens, 'b');
 hold on;
 plot(x, flatFOS.FOS_tens, 'r--');
 yline(1, 'k:');
-ylim([0, max([min(curvedFOS.FOS_tens), min(flatFOS.FOS_tens)]) * 10])
+ylim([0, max([min(curvedFOS.FOS_tens), min(flatFOS.FOS_tens)]) * 3])
 title('Flexural Tension FOS');
 legend('Curved', 'Flat');
 xlabel('Position (mm)');
@@ -302,7 +307,7 @@ plot(x, curvedFOS.FOS_comp, 'b');
 hold on;
 plot(x, flatFOS.FOS_comp, 'r--');
 yline(1, 'k:');
-ylim([0, max([min(curvedFOS.FOS_comp), min(flatFOS.FOS_comp)]) * 10])
+ylim([0, max([min(curvedFOS.FOS_comp), min(flatFOS.FOS_comp)]) * 3])
 title('Flexural Compression FOS');
 xlabel('Position (mm)');
 ylabel('FOS');
