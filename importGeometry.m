@@ -1,51 +1,93 @@
 
-function geometry = importGeometry(filename)
-% Load properties from Onshape Excel.
+function geometry = importGeometry(dataFile, propertiesFile)
+%IMPORTGEOMETRY Import bridge geometry and design parameters.
 %
-% MATLAB index = x+1
-%
-% Input:
-%   filename - Path to Excel file
+% Inputs:
+%   dataFile       - Cross-sectional data spreadsheet
+%   propertiesFile - Design properties spreadsheet
 %
 % Output:
-%   geometry - Structure containing:
-%       x    - Position along bridge (mm)
-%       A    - Cross-sectional area (mm^2)
-%       I    - Second moment of area (mm^4)
-%       ybar - Centroidal axis coordinate (mm)
+%   geometry - Structure containing bridge information
 
-raw = readcell(filename); 
+%% 1. Import cross-sectional data
 
-% Columns B through E important
-% Remove unit strings
+raw = readcell(dataFile);
 
-% column = raw(2:end, 2); % row 2 to last row, column 2
-% textData = string(column);
-% cleanData = regexprep(textData, '[^0-9.-]', '');
-% x = str2double(cleanData);
+% Extract numeric values at the start of each cell
+toNumbers = @(column) cellfun(@(value) ...
+    sscanf(char(string(value)), '%f', 1), column);
 
-x = str2double(regexprep( ...
-    string(raw(2:end, 2)), '[^0-9.-]', ''));
+% Columns B through H
+geometry.x = toNumbers(raw(2:end, 2));
+geometry.A = toNumbers(raw(2:end, 3));
+geometry.I = toNumbers(raw(2:end, 4));
+geometry.ybar = toNumbers(raw(2:end, 5));
+geometry.H = toNumbers(raw(2:end, 6));
+geometry.Qglue = toNumbers(raw(2:end, 7));
+geometry.Qcent = toNumbers(raw(2:end, 8));
 
-A = str2double(regexprep( ...
-    string(raw(2:end, 3)), '[^0-9.-]', ''));
+%% 2. Import design properties
 
-I = str2double(regexprep( ...
-    string(raw(2:end, 4)), '[^0-9.-]', ''));
+props = readcell(propertiesFile);
 
-ybar = str2double(regexprep( ...
-    string(raw(2:end, 5)), '[^0-9.-]', ''));
+% Read a property using its label in column A
+getProperty = @(name) props{find(strcmpi( ...
+    string(props(:, 1)), name), 1), 2};
 
-% Store all the data in one structure
-geometry.x = x;
-geometry.A = A;
-geometry.I = I;
-geometry.ybar = ybar;
+% Material and geometry properties
+geometry.properties.t = ...
+    getProperty("Matboard Thickness");
 
-% Check that the imported values are valid
-assert(all(isfinite([x, A, I, ybar]), 'all'), ...
-    'Excel file contains missing or invalid data.');
+geometry.properties.bottomFlange = ...
+    strcmpi(string(getProperty("Bottom Flange?")), "Yes");
 
-assert(all(diff(x) > 0), ...
+geometry.properties.deckWidth = ...
+    getProperty("Deck Width");
+
+geometry.properties.deckHeight = ...
+    getProperty("Deck Height");
+
+geometry.properties.glueTabThickness = ...
+    getProperty("Glue Tab Thickness");
+
+geometry.properties.glueTabWidth = ...
+    getProperty("Glue Tab Width");
+
+geometry.properties.webWidth = ...
+    getProperty("Web Width");
+
+geometry.properties.webStartDepth = ...
+    getProperty("Web Starting Depth");
+
+geometry.properties.webDroops = ...
+    strcmpi(string(getProperty("Web Droops?")), "Yes");
+
+
+% Arc properties only apply to curved designs
+if geometry.properties.webDroops
+
+    geometry.properties.arcStartLength = ...
+        getProperty("Arc Starting Length");
+
+    geometry.properties.arcDroopDepth = ...
+        getProperty("Arc Droop Depth");
+
+else
+
+    geometry.properties.arcStartLength = NaN;
+    geometry.properties.arcDroopDepth = NaN;
+
+end
+
+
+%% 3. Validate data
+
+assert(all(isfinite([geometry.x, geometry.A, ...
+    geometry.I, geometry.ybar, geometry.H, ...
+    geometry.Qglue, geometry.Qcent]), 'all'), ...
+    'Invalid cross-sectional data.');
+
+assert(all(diff(geometry.x) > 0), ...
     'Bridge positions must be in ascending order.');
+
 end
