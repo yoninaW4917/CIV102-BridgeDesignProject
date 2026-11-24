@@ -116,6 +116,60 @@ fprintf('Maximum bending moment: %.2f N mm\n', ...
 fprintf('Maximum shear at x = %.0f mm\n', x(iV));
 fprintf('Maximum moment at x = %.0f mm\n', x(iM));
 
+
+%% 10. Applied Bending Stresses
+
+% Curved bridge
+[sigmaTopCurved, sigmaBottomCurved] = ...
+    bending_stress(Menv, curved);
+
+% Flat bridge
+[sigmaTopFlat, sigmaBottomFlat] = ...
+    bending_stress(Menv, flat);
+
+%% 11. Display Maximum Bending Stresses
+
+fprintf('\nCURVED BRIDGE\n');
+fprintf('Maximum compression: %.3f MPa\n', ...
+    max(sigmaTopCurved));
+fprintf('Maximum tension: %.3f MPa\n', ...
+    max(sigmaBottomCurved));
+
+fprintf('\nFLAT BRIDGE\n');
+fprintf('Maximum compression: %.3f MPa\n', ...
+    max(sigmaTopFlat));
+fprintf('Maximum tension: %.3f MPa\n', ...
+    max(sigmaBottomFlat));
+
+%% 12. Plot Bending Stresses
+
+figure;
+
+% Compression
+subplot(2, 1, 1);
+
+plot(x, sigmaTopCurved, 'b', 'LineWidth', 1.5);
+hold on;
+plot(x, sigmaTopFlat, 'r--', 'LineWidth', 1.5);
+
+xlabel('Position (mm)');
+ylabel('Compression Stress (MPa)');
+title('Top Fibre Compression Stress');
+legend('Curved', 'Flat');
+grid on;
+
+% Tension
+subplot(2, 1, 2);
+
+plot(x, sigmaBottomCurved, 'b', 'LineWidth', 1.5);
+hold on;
+plot(x, sigmaBottomFlat, 'r--', 'LineWidth', 1.5);
+
+xlabel('Position (mm)');
+ylabel('Tension Stress (MPa)');
+title('Bottom Fibre Tension Stress');
+legend('Curved', 'Flat');
+grid on;
 %{
 TODO:
 - applied bending stresses (top/bottom)
