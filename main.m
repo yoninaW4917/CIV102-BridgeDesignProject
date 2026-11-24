@@ -229,8 +229,6 @@ grid on;
 
 %{
 TODO:
-- applied bending stresses (top/bottom)
-- applied shear stress/applied glue shear stress
 - material properties
 - critical buckling stress
 - factors of safety
