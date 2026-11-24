@@ -278,6 +278,56 @@ fprintf('Minimum FOS: %.3f\n', flatFOS.minFOS);
 fprintf('Failure mode: %s\n', flatFOS.failureMode);
 
 
+
+%% 20. Plot Material Factors of Safety
+
+figure;
+
+% Flexural tension
+subplot(2, 2, 1);
+plot(x, curvedFOS.FOS_tens, 'b');
+hold on;
+plot(x, flatFOS.FOS_tens, 'r--');
+yline(1, 'k:');
+title('Flexural Tension FOS');
+legend('Curved', 'Flat');
+xlabel('Position (mm)');
+ylabel('FOS');
+grid on;
+
+% Flexural compression
+subplot(2, 2, 2);
+plot(x, curvedFOS.FOS_comp, 'b');
+hold on;
+plot(x, flatFOS.FOS_comp, 'r--');
+yline(1, 'k:');
+title('Flexural Compression FOS');
+xlabel('Position (mm)');
+ylabel('FOS');
+grid on;
+
+% Matboard shear
+subplot(2, 2, 3);
+plot(x, curvedFOS.FOS_shear, 'b');
+hold on;
+plot(x, flatFOS.FOS_shear, 'r--');
+yline(1, 'k:');
+title('Matboard Shear FOS');
+xlabel('Position (mm)');
+ylabel('FOS');
+grid on;
+
+% Glue shear
+subplot(2, 2, 4);
+plot(x, curvedFOS.FOS_glue, 'b');
+hold on;
+plot(x, flatFOS.FOS_glue, 'r--');
+yline(1, 'k:');
+title('Glue Shear FOS');
+xlabel('Position (mm)');
+ylabel('FOS');
+grid on;
+
 %{
 TODO:
 - critical buckling stress
