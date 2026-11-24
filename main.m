@@ -170,6 +170,63 @@ ylabel('Tension Stress (MPa)');
 title('Bottom Fibre Tension Stress');
 legend('Curved', 'Flat');
 grid on;
+
+
+%% 13. Applied Shear Stresses
+
+% Curved bridge
+[tauCentCurved, tauGlueCurved] = ...
+    shear_stress(Venv, curved);
+
+% Flat bridge
+[tauCentFlat, tauGlueFlat] = ...
+    shear_stress(Venv, flat);
+
+%% 14. Display Maximum Shear Stresses
+
+fprintf('\nCURVED BRIDGE SHEAR STRESSES\n');
+fprintf('Maximum matboard shear: %.3f MPa\n', ...
+    max(tauCentCurved));
+fprintf('Maximum glue shear: %.3f MPa\n', ...
+    max(tauGlueCurved));
+
+fprintf('\nFLAT BRIDGE SHEAR STRESSES\n');
+fprintf('Maximum matboard shear: %.3f MPa\n', ...
+    max(tauCentFlat));
+fprintf('Maximum glue shear: %.3f MPa\n', ...
+    max(tauGlueFlat));
+
+%% 15. Plot Shear Stresses
+
+figure;
+
+% Matboard shear
+subplot(2, 1, 1);
+
+plot(x, tauCentCurved, 'b', 'LineWidth', 1.5);
+hold on;
+plot(x, tauCentFlat, 'r--', 'LineWidth', 1.5);
+
+xlabel('Position (mm)');
+ylabel('Shear Stress (MPa)');
+title('Matboard Shear Stress at Neutral Axis');
+legend('Curved', 'Flat');
+grid on;
+
+% Glue shear
+subplot(2, 1, 2);
+
+plot(x, tauGlueCurved, 'b', 'LineWidth', 1.5);
+hold on;
+plot(x, tauGlueFlat, 'r--', 'LineWidth', 1.5);
+
+xlabel('Position (mm)');
+ylabel('Glue Shear Stress (MPa)');
+title('Glue Tab Shear Stress');
+legend('Curved', 'Flat');
+grid on;
+
+
 %{
 TODO:
 - applied bending stresses (top/bottom)
