@@ -229,6 +229,55 @@ legend('Curved', 'Flat');
 grid on;
 
 
+%% 16. Organize Applied Stresses
+
+% Curved bridge stresses
+curvedStress.sigmaTop = sigmaTopCurved;
+curvedStress.sigmaBottom = sigmaBottomCurved;
+curvedStress.tauCent = tauCentCurved;
+curvedStress.tauGlue = tauGlueCurved;
+
+% Flat bridge stresses
+flatStress.sigmaTop = sigmaTopFlat;
+flatStress.sigmaBottom = sigmaBottomFlat;
+flatStress.tauCent = tauCentFlat;
+flatStress.tauGlue = tauGlueFlat;
+
+%% 17. Calculate Material Factors of Safety
+
+curvedFOS = failure_loads(curvedStress, material);
+flatFOS = failure_loads(flatStress, material);
+
+%% 18. Compare Results
+
+fprintf('\n===== MATERIAL FOS COMPARISON =====\n');
+
+fprintf('\n%-20s %-12s %-12s\n', ...
+    'Failure Mode', 'Curved', 'Flat');
+
+fprintf('%-20s %-12.3f %-12.3f\n', ...
+    'Tension', curvedFOS.minTens, flatFOS.minTens);
+
+fprintf('%-20s %-12.3f %-12.3f\n', ...
+    'Compression', curvedFOS.minComp, flatFOS.minComp);
+
+fprintf('%-20s %-12.3f %-12.3f\n', ...
+    'Matboard Shear', curvedFOS.minShear, flatFOS.minShear);
+
+fprintf('%-20s %-12.3f %-12.3f\n', ...
+    'Glue Shear', curvedFOS.minGlue, flatFOS.minGlue);
+
+%% 19. Governing Material Failure Mode
+
+fprintf('\nCURVED BRIDGE\n');
+fprintf('Minimum FOS: %.3f\n', curvedFOS.minFOS);
+fprintf('Failure mode: %s\n', curvedFOS.failureMode);
+
+fprintf('\nFLAT BRIDGE\n');
+fprintf('Minimum FOS: %.3f\n', flatFOS.minFOS);
+fprintf('Failure mode: %s\n', flatFOS.failureMode);
+
+
 %{
 TODO:
 - critical buckling stress
