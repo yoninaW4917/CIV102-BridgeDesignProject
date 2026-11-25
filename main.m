@@ -686,3 +686,75 @@ function result = stringYesNo(flag)
         result = 'No';
     end
 end
+
+
+
+
+
+
+
+% Allow access to analysis functions
+addpath(fullfile(projectFolder, 'analysis'));
+
+% Allow access to optimization functions
+addpath(fullfile(projectFolder, 'optimization'));
+
+%% Web Reinforcement Screening
+% This proposes patch locations. It does NOT update FOS or geometry.
+
+% Configure material allocation and candidate patch length.
+webOptions.targetFOS = 2.0;
+webOptions.patchLength = 100;    % mm, adjustable
+webOptions.step = 10;           % mm
+webOptions.areaBudget = 50000;  % mm^2 of additional sheet; provisional
+webOptions.maxPatches = 8;
+
+% Web-related FOS vectors that already exist in main.m
+webFOS_D1.shear = d1FOS.FOS_shear;
+webFOS_D1.flexBuck = d1Buck3.FOS;
+webFOS_D1.shearBuck = d1Buck4.FOS;
+
+webFOS_D2.shear = d2FOS.FOS_shear;
+webFOS_D2.flexBuck = d2Buck3.FOS;
+webFOS_D2.shearBuck = d2Buck4.FOS;
+
+reinforceD1 = optimize_web_reinforcement(d1, webFOS_D1, material, webOptions);
+reinforceD2 = optimize_web_reinforcement(d2, webFOS_D2, material, webOptions);
+
+fprintf('\n===== WEB REINFORCEMENT CANDIDATES =====\n');
+fprintf('\n%s\n', d1Name);
+disp(reinforceD1.patches);
+fprintf('Additional sheet area: %.0f mm^2\n', reinforceD1.addedArea);
+fprintf('Estimated original section sheet area: %.0f mm^2\n', ...
+    reinforceD1.estimatedBaseArea);
+
+fprintf('\n%s\n', d2Name);
+disp(reinforceD2.patches);
+fprintf('Additional sheet area: %.0f mm^2\n', reinforceD2.addedArea);
+fprintf('Estimated original section sheet area: %.0f mm^2\n', ...
+    reinforceD2.estimatedBaseArea);
+
+% Show candidate patches over the original web-related risk score.
+figure('Name', 'Reinforcement candidate regions');
+subplot(2,1,1);
+plot(d1.x, reinforceD1.risk, 'LineWidth', 1.5); hold on;
+for k = 1:height(reinforceD1.patches)
+    p = reinforceD1.patches;
+    xline(p.Start_mm(k), '--');
+    xline(p.End_mm(k), '--');
+end
+title([d1Name, ' - Web Risk and Patch Boundaries']);
+ylabel('Web risk score'); grid on;
+
+subplot(2,1,2);
+plot(d2.x, reinforceD2.risk, 'LineWidth', 1.5); hold on;
+for k = 1:height(reinforceD2.patches)
+    p = reinforceD2.patches;
+    xline(p.Start_mm(k), '--');
+    xline(p.End_mm(k), '--');
+end
+title([d2Name, ' - Web Risk and Patch Boundaries']);
+xlabel('Position (mm)'); ylabel('Web risk score'); grid on;
+
+% NEXT: Model proposed patches in Onshape, export updated sectional
+% A, ybar, I, Qcent, Qglue, and webThickness, then rerun all FOS checks.
