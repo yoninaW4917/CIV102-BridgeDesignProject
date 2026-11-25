@@ -17,17 +17,20 @@ addpath(fullfile(projectFolder, 'analysis'));
 
 %% 2. Import Data
 
-curved = importGeometry( ...
-    fullfile(projectFolder, 'data', 'curved', ...
-    'Sample Curved.xlsx'), ...
-    fullfile(projectFolder, 'data', 'curved', ...
-    'Sample Curved Properties.xlsx'));
+d1Name = 'Bridge V1';
+d2Name = 'Sample Flat';
 
-flat = importGeometry( ...
-    fullfile(projectFolder, 'data', 'flat', ...
-    'Sample Flat.xlsx'), ...
-    fullfile(projectFolder, 'data', 'flat', ...
-    'Sample Flat Properties.xlsx'));
+d1 = importGeometry( ...
+    fullfile(projectFolder, 'data', d1Name, ...
+    [d1Name, '.xlsx']), ...
+    fullfile(projectFolder, 'data', d1Name, ...
+    [d1Name, ' Properties.xlsx']));
+
+d2 = importGeometry( ...
+    fullfile(projectFolder, 'data', d2Name, ...
+    [d2Name, '.xlsx']), ...
+    fullfile(projectFolder, 'data', d2Name, ...
+    [d2Name, ' Properties.xlsx']));
 
 material = material_properties();
 
@@ -35,10 +38,15 @@ material = material_properties();
 %% 3. Bridge and Train Parameters
 
 L = 1200;                   % Support span (mm)
-x = curved.x;               % Positions along bridge (mm)
+x = d1.x;               % Positions along bridge (mm)
 
 % Load Case 2: Base case (452 N)
-P = [91, 91, 67.5, 67.5, 67.5, 67.5];
+% P = [91, 91, 67.5, 67.5, 67.5, 67.5];
+
+% Load Case 2: Further Passes
+P_total = 900;
+P_lighter = P_total/3.629;
+P = [P_lighter/2 * 1.1, P_lighter/2 * 1.1, P_lighter/2, P_lighter/2, P_lighter/2 * 1.529, P_lighter/2 * 1.529];
 
 % Axle positions relative to first axle (mm)
 axleOffsets = [0, 176, 340, 516, 680, 856];
@@ -121,27 +129,27 @@ fprintf('Maximum moment at x = %.0f mm\n', x(iM));
 
 %% 10. Applied Bending Stresses
 
-% Curved bridge
-[sigmaTopCurved, sigmaBottomCurved] = ...
-    bending_stress(Menv, curved);
+% Design 1
+[sigmaTopD1, sigmaBottomD1] = ...
+    bending_stress(Menv, d1);
 
-% Flat bridge
-[sigmaTopFlat, sigmaBottomFlat] = ...
-    bending_stress(Menv, flat);
+% Design 2
+[sigmaTopD2, sigmaBottomD2] = ...
+    bending_stress(Menv, d2);
 
 %% 11. Display Maximum Bending Stresses
 
-fprintf('\nCURVED BRIDGE\n');
+fprintf(['\n', upper(d1Name), ' AXIAL BENDING STRESSES\n']);
 fprintf('Maximum compression: %.3f MPa\n', ...
-    max(sigmaTopCurved));
+    max(sigmaTopD1));
 fprintf('Maximum tension: %.3f MPa\n', ...
-    max(sigmaBottomCurved));
+    max(sigmaBottomD1));
 
-fprintf('\nFLAT BRIDGE\n');
+fprintf(['\n', upper(d2Name), ' AXIAL BENDING STRESSES\n']);
 fprintf('Maximum compression: %.3f MPa\n', ...
-    max(sigmaTopFlat));
+    max(sigmaTopD2));
 fprintf('Maximum tension: %.3f MPa\n', ...
-    max(sigmaBottomFlat));
+    max(sigmaBottomD2));
 
 %% 12. Plot Bending Stresses
 
@@ -150,53 +158,53 @@ figure;
 % Compression
 subplot(2, 1, 1);
 
-plot(x, sigmaTopCurved, 'b', 'LineWidth', 1.5);
+plot(x, sigmaTopD1, 'b', 'LineWidth', 1.5);
 hold on;
-plot(x, sigmaTopFlat, 'r--', 'LineWidth', 1.5);
+plot(x, sigmaTopD2, 'r--', 'LineWidth', 1.5);
 
 xlabel('Position (mm)');
 ylabel('Compression Stress (MPa)');
 title('Top Fibre Compression Stress');
-legend('Curved', 'Flat');
+legend(d1Name, d2Name);
 grid on;
 
 % Tension
 subplot(2, 1, 2);
 
-plot(x, sigmaBottomCurved, 'b', 'LineWidth', 1.5);
+plot(x, sigmaBottomD1, 'b', 'LineWidth', 1.5);
 hold on;
-plot(x, sigmaBottomFlat, 'r--', 'LineWidth', 1.5);
+plot(x, sigmaBottomD2, 'r--', 'LineWidth', 1.5);
 
 xlabel('Position (mm)');
 ylabel('Tension Stress (MPa)');
 title('Bottom Fibre Tension Stress');
-legend('Curved', 'Flat');
+legend(d1Name, d2Name);
 grid on;
 
 
 %% 13. Applied Shear Stresses
 
-% Curved bridge
-[tauCentCurved, tauGlueCurved] = ...
-    shear_stress(Venv, curved);
+% Design 1
+[tauCentD1, tauGlueD1] = ...
+    shear_stress(Venv, d1);
 
-% Flat bridge
-[tauCentFlat, tauGlueFlat] = ...
-    shear_stress(Venv, flat);
+% Design 2
+[tauCentD2, tauGlueD2] = ...
+    shear_stress(Venv, d2);
 
 %% 14. Display Maximum Shear Stresses
 
-fprintf('\nCURVED BRIDGE SHEAR STRESSES\n');
+fprintf(['\n', upper(d1Name), ' SHEAR STRESSES\n']);
 fprintf('Maximum matboard shear: %.3f MPa\n', ...
-    max(tauCentCurved));
+    max(tauCentD1));
 fprintf('Maximum glue shear: %.3f MPa\n', ...
-    max(tauGlueCurved));
+    max(tauGlueD1));
 
-fprintf('\nFLAT BRIDGE SHEAR STRESSES\n');
+fprintf(['\n', upper(d2Name), ' SHEAR STRESSES\n']);
 fprintf('Maximum matboard shear: %.3f MPa\n', ...
-    max(tauCentFlat));
+    max(tauCentD2));
 fprintf('Maximum glue shear: %.3f MPa\n', ...
-    max(tauGlueFlat));
+    max(tauGlueD2));
 
 %% 15. Plot Shear Stresses
 
@@ -205,77 +213,77 @@ figure;
 % Matboard shear
 subplot(2, 1, 1);
 
-plot(x, tauCentCurved, 'b', 'LineWidth', 1.5);
+plot(x, tauCentD1, 'b', 'LineWidth', 1.5);
 hold on;
-plot(x, tauCentFlat, 'r--', 'LineWidth', 1.5);
+plot(x, tauCentD2, 'r--', 'LineWidth', 1.5);
 
 xlabel('Position (mm)');
 ylabel('Shear Stress (MPa)');
 title('Matboard Shear Stress at Neutral Axis');
-legend('Curved', 'Flat');
+legend(d1Name, d2Name);
 grid on;
 
 % Glue shear
 subplot(2, 1, 2);
 
-plot(x, tauGlueCurved, 'b', 'LineWidth', 1.5);
+plot(x, tauGlueD1, 'b', 'LineWidth', 1.5);
 hold on;
-plot(x, tauGlueFlat, 'r--', 'LineWidth', 1.5);
+plot(x, tauGlueD2, 'r--', 'LineWidth', 1.5);
 
 xlabel('Position (mm)');
 ylabel('Glue Shear Stress (MPa)');
 title('Glue Tab Shear Stress');
-legend('Curved', 'Flat');
+legend(d1Name, d2Name);
 grid on;
 
 
 %% 16. Organize Applied Stresses
 
-% Curved bridge stresses
-curvedStress.sigmaTop = sigmaTopCurved;
-curvedStress.sigmaBottom = sigmaBottomCurved;
-curvedStress.tauCent = tauCentCurved;
-curvedStress.tauGlue = tauGlueCurved;
+% Design 1 stresses
+d1Stress.sigmaTop = sigmaTopD1;
+d1Stress.sigmaBottom = sigmaBottomD1;
+d1Stress.tauCent = tauCentD1;
+d1Stress.tauGlue = tauGlueD1;
 
-% Flat bridge stresses
-flatStress.sigmaTop = sigmaTopFlat;
-flatStress.sigmaBottom = sigmaBottomFlat;
-flatStress.tauCent = tauCentFlat;
-flatStress.tauGlue = tauGlueFlat;
+% Design 2 stresses
+d2Stress.sigmaTop = sigmaTopD2;
+d2Stress.sigmaBottom = sigmaBottomD2;
+d2Stress.tauCent = tauCentD2;
+d2Stress.tauGlue = tauGlueD2;
 
 %% 17. Calculate Material Factors of Safety
 
-curvedFOS = failure_loads(curvedStress, material);
-flatFOS = failure_loads(flatStress, material);
+d1FOS = failure_loads(d1Stress, material);
+d2FOS = failure_loads(d2Stress, material);
 
 %% 18. Compare Results
 
 fprintf('\n===== MATERIAL FOS COMPARISON =====\n');
 
 fprintf('\n%-20s %-12s %-12s\n', ...
-    'Failure Mode', 'Curved', 'Flat');
+    'Failure Mode', d1Name, d2Name);
 
 fprintf('%-20s %-12.3f %-12.3f\n', ...
-    'Tension', curvedFOS.minTens, flatFOS.minTens);
+    'Tension', d1FOS.minTens, d2FOS.minTens);
 
 fprintf('%-20s %-12.3f %-12.3f\n', ...
-    'Compression', curvedFOS.minComp, flatFOS.minComp);
+    'Compression', d1FOS.minComp, d2FOS.minComp);
 
 fprintf('%-20s %-12.3f %-12.3f\n', ...
-    'Matboard Shear', curvedFOS.minShear, flatFOS.minShear);
+    'Matboard Shear', d1FOS.minShear, d2FOS.minShear);
 
 fprintf('%-20s %-12.3f %-12.3f\n', ...
-    'Glue Shear', curvedFOS.minGlue, flatFOS.minGlue);
+    'Glue Shear', d1FOS.minGlue, d2FOS.minGlue);
 
 %% 19. Governing Material Failure Mode
 
-fprintf('\nCURVED BRIDGE\n');
-fprintf('Minimum FOS: %.3f\n', curvedFOS.minFOS);
-fprintf('Failure mode: %s\n', curvedFOS.failureMode);
+fprintf(['\n', upper(d1Name), '\n']);
+fprintf('Minimum FOS: %.3f\n', d1FOS.minFOS);
+fprintf('Failure mode: %s\n', d1FOS.failureMode);
 
-fprintf('\nFLAT BRIDGE\n');
-fprintf('Minimum FOS: %.3f\n', flatFOS.minFOS);
-fprintf('Failure mode: %s\n', flatFOS.failureMode);
+fprintf(['\n', upper(d2Name), '\n']);
+fprintf('Minimum FOS: %.3f\n', d2FOS.minFOS);
+fprintf('Failure mode: %s\n', d2FOS.failureMode);
 
 
 
@@ -285,24 +293,24 @@ figure;
 
 % Flexural tension
 subplot(2, 2, 1);
-plot(x, curvedFOS.FOS_tens, 'b');
+plot(x, d1FOS.FOS_tens, 'b');
 hold on;
-plot(x, flatFOS.FOS_tens, 'r--');
+plot(x, d2FOS.FOS_tens, 'r--');
 yline(1, 'k:');
-ylim([0, max([min(curvedFOS.FOS_tens), min(flatFOS.FOS_tens)]) * 10])
+ylim([0, max([min(d1FOS.FOS_tens), min(d2FOS.FOS_tens)]) * 3])
 title('Flexural Tension FOS');
-legend('Curved', 'Flat');
+legend(d1Name, d2Name);
 xlabel('Position (mm)');
 ylabel('FOS');
 grid on;
 
 % Flexural compression
 subplot(2, 2, 2);
-plot(x, curvedFOS.FOS_comp, 'b');
+plot(x, d1FOS.FOS_comp, 'b');
 hold on;
-plot(x, flatFOS.FOS_comp, 'r--');
+plot(x, d2FOS.FOS_comp, 'r--');
 yline(1, 'k:');
-ylim([0, max([min(curvedFOS.FOS_comp), min(flatFOS.FOS_comp)]) * 10])
+ylim([0, max([min(d1FOS.FOS_comp), min(d2FOS.FOS_comp)]) * 3])
 title('Flexural Compression FOS');
 xlabel('Position (mm)');
 ylabel('FOS');
@@ -310,9 +318,9 @@ grid on;
 
 % Matboard shear
 subplot(2, 2, 3);
-plot(x, curvedFOS.FOS_shear, 'b');
+plot(x, d1FOS.FOS_shear, 'b');
 hold on;
-plot(x, flatFOS.FOS_shear, 'r--');
+plot(x, d2FOS.FOS_shear, 'r--');
 yline(1, 'k:');
 title('Matboard Shear FOS');
 xlabel('Position (mm)');
@@ -321,9 +329,9 @@ grid on;
 
 % Glue shear
 subplot(2, 2, 4);
-plot(x, curvedFOS.FOS_glue, 'b');
+plot(x, d1FOS.FOS_glue, 'b');
 hold on;
-plot(x, flatFOS.FOS_glue, 'r--');
+plot(x, d2FOS.FOS_glue, 'r--');
 yline(1, 'k:');
 title('Glue Shear FOS');
 xlabel('Position (mm)');
