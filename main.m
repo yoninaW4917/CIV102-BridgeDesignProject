@@ -55,37 +55,38 @@ axleOffsets = [0, 176, 340, 516, 680, 856];
 trainStart = (L - axleOffsets(end)) / 2;
 axleX = trainStart + axleOffsets;
 
-%% 4. Calculate Support Reactions
+%% Outdated Code for Single Centered Train Evaluation
 
-[RA, RB] = calculate_reactions(P, axleX, L);
-
-fprintf('Left reaction RA: %.2f N\n', RA);
-fprintf('Right reaction RB: %.2f N\n', RB);
-
-%% 5. Calculate Shear and Bending Moment
-
-[V, M] = shear_moment(x, P, axleX, RA);
-
-%% 6. Plot SFD and BMD
-
-figure;
-
-subplot(2, 1, 1);
-plot(x, V, 'b', 'LineWidth', 1.5);
-yline(0, 'k');
-xlabel('Distance along bridge (mm)');
-ylabel('Shear Force (N)');
-title('Shear Force Diagram');
-grid on;
-
-subplot(2, 1, 2);
-plot(x, M, 'r', 'LineWidth', 1.5);
-yline(0, 'k');
-xlabel('Distance along bridge (mm)');
-ylabel('Bending Moment (N mm)');
-title('Bending Moment Diagram');
-grid on;
-
+% %% 4. Calculate Support Reactions
+% 
+% [RA, RB] = calculate_reactions(P, axleX, L);
+% 
+% fprintf('Left reaction RA: %.2f N\n', RA);
+% fprintf('Right reaction RB: %.2f N\n', RB);
+% 
+% %% 5. Calculate Shear and Bending Moment
+% 
+% [V, M] = shear_moment(x, P, axleX, RA);
+% 
+% %% 6. Plot SFD and BMD
+% 
+% figure("Name", "Centered SFD / BMD");
+% 
+% subplot(2, 1, 1);
+% plot(x, V, 'b', 'LineWidth', 1.5);
+% yline(0, 'k');
+% xlabel('Distance along bridge (mm)');
+% ylabel('Shear Force (N)');
+% title('Shear Force Diagram');
+% grid on;
+% 
+% subplot(2, 1, 2);
+% plot(x, M, 'r', 'LineWidth', 1.5);
+% yline(0, 'k');
+% xlabel('Distance along bridge (mm)');
+% ylabel('Bending Moment (N mm)');
+% title('Bending Moment Diagram');
+% grid on;
 
 %% 7. Moving Train Analysis
 
@@ -93,7 +94,7 @@ grid on;
 
 %% 8. Plot Force Envelopes
 
-figure;
+figure("Name", "SFD / BMD Envelopes");
 
 subplot(2, 1, 1);
 plot(x, Venv, 'b', 'LineWidth', 1.5);
@@ -153,7 +154,7 @@ fprintf('Maximum tension: %.3f MPa\n', ...
 
 %% 12. Plot Bending Stresses
 
-figure;
+figure("Name", 'Bending Stresses');
 
 % Compression
 subplot(2, 1, 1);
@@ -208,7 +209,7 @@ fprintf('Maximum glue shear: %.3f MPa\n', ...
 
 %% 15. Plot Shear Stresses
 
-figure;
+figure("Name", 'Shear Stresses');
 
 % Matboard shear
 subplot(2, 1, 1);
@@ -289,7 +290,7 @@ fprintf('Failure mode: %s\n', d2FOS.failureMode);
 
 %% 20. Plot Material Factors of Safety
 
-figure;
+figure("Name", 'Bending / Shear FOS ');
 
 % Flexural tension
 subplot(2, 2, 1);
@@ -361,7 +362,7 @@ fprintf('Minimum FOS: %.3f\n', d2Buck1.minFOS);
 
 %% 23. Plot Buckling Case 1 FOS
 
-figure;
+figure("Name", 'Local Buckling FOS');
 
 subplot(2, 2, 1);
 
