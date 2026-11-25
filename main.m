@@ -381,8 +381,47 @@ ylim([0, 3 * max(d1Buck1.minFOS, d2Buck1.minFOS)]);
 
 grid on;
 
-%{
-TODO:
-- critical buckling stress
-- factors of safety
-%}
+
+%% 24. Flexural Buckling Case 2
+
+% Design 1
+d1Buck2 = buckling_case2(sigmaTopD1, d1, material);
+
+% Design 2
+d2Buck2 = buckling_case2(sigmaTopD2, d2, material);
+
+%% 25. Compare Buckling Case 2 Results
+
+fprintf('\n===== BUCKLING CASE 2 =====\n');
+
+fprintf('\n%s\n', d1Name);
+fprintf('Critical stress: %.3f MPa\n', d1Buck2.sigmaCr);
+fprintf('Minimum FOS: %.3f\n', d1Buck2.minFOS);
+
+fprintf('\n%s\n', d2Name);
+fprintf('Critical stress: %.3f MPa\n', d2Buck2.sigmaCr);
+fprintf('Minimum FOS: %.3f\n', d2Buck2.minFOS);
+
+%% 26. Plot Buckling Case 2 FOS
+
+figure;
+
+plot(x, d1Buck2.FOS, 'b', 'LineWidth', 1.5);
+hold on;
+
+plot(x, d2Buck2.FOS, 'r--', 'LineWidth', 1.5);
+
+yline(1, 'k:', 'Failure Threshold');
+
+xlabel('Position (mm)');
+ylabel('Factor of Safety');
+title('Flexural Buckling Case 2 - Side Flanges');
+
+legend(d1Name, d2Name);
+
+xlim([0 1200]);
+
+ylim([0, 3 * max(d1Buck2.minFOS, d2Buck2.minFOS)]);
+
+grid on;
+
