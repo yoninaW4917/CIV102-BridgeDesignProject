@@ -19,7 +19,7 @@ function result = buckling_case1(sigmaTop, geometry, material)
     
     E = material.E;
     nu = material.nu;
-    t = material.t;
+    t = geometry.properties.deckHeight;
     
     b = geometry.properties.bucklingWidth1;
     

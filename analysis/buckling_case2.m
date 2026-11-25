@@ -19,7 +19,7 @@ function result = buckling_case2(sigmaTop, geometry, material)
     
     E = material.E;
     nu = material.nu;
-    t = material.t;
+    t = geometry.properties.deckHeight;
     
     % Unsupported side flange width
     b = geometry.properties.bucklingWidth2;
