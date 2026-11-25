@@ -25,6 +25,8 @@ geometry.ybar = toNumbers(raw(2:end, 5));
 geometry.H = toNumbers(raw(2:end, 6));
 geometry.Qglue = toNumbers(raw(2:end, 7));
 geometry.Qcent = toNumbers(raw(2:end, 8));
+% Web thickness at every position (mm)
+geometry.webThickness = toNumbers(raw(2:end, 9));
 
 %% 2. Import design properties
 
@@ -53,8 +55,16 @@ geometry.properties.glueTabThickness = ...
 geometry.properties.glueTabWidth = ...
     getProperty("Glue Tab Width");
 
-geometry.properties.webWidth = ...
-    getProperty("Web Width");
+% Support both old and new property names
+labels = strtrim(string(props(:, 1)));
+
+if any(strcmpi(labels, "Web Starting Width"))
+    geometry.properties.webWidth = ...
+        getProperty("Web Starting Width");
+else
+    geometry.properties.webWidth = ...
+        getProperty("Web Width");
+end
 
 geometry.properties.webStartDepth = ...
     getProperty("Web Starting Depth");
@@ -62,11 +72,23 @@ geometry.properties.webStartDepth = ...
 geometry.properties.webDroops = ...
     strcmpi(string(getProperty("Web Droops?")), "Yes");
 
+geometry.properties.bridgeLength = ...
+    getProperty("Bridge Length");
+
+geometry.properties.webChangesThickness = ...
+    strcmpi(string(getProperty("Web Changes Thickness?")), "Yes");
+
+geometry.properties.webToWebDistance = ...
+    getProperty("Web to Web Distance");
+
+geometry.properties.webToEdgeDistance = ...
+    getProperty("Web to Edge Distance");
+
 geometry.properties.bucklingWidth1 = ...
-    getProperty("Buckling Case 1 Width");
+    geometry.properties.webToWebDistance;
 
 geometry.properties.bucklingWidth2 = ...
-    getProperty("Buckling Case 2 Width");
+    geometry.properties.webToEdgeDistance;
 
 
 

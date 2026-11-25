@@ -15,7 +15,7 @@ function result = buckling_case4(geometry, material, tauCent, numDiaphragms)
     
     E = material.E;
     nu = material.nu;
-    t = material.t;
+    t = geometry.webThickness;   
     
     L = 1200;
     

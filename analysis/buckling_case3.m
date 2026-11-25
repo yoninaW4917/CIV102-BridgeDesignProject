@@ -14,7 +14,7 @@ function result = buckling_case3(sigmaTop, geometry, material)
 
 E = material.E;
 nu = material.nu;
-t = material.t;
+t = geometry.webThickness;
 
 % Compressed web height (mm)
 b = geometry.H - geometry.properties.deckHeight ...

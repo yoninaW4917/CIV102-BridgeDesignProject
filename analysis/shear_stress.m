@@ -4,7 +4,7 @@ function [tauCent, tauGlue] = shear_stress(Venv, geometry)
 %
 % Inputs:
 %   Venv     - Absolute shear force envelope (N)
-%   geometry - Imported Onshape geometry
+%   geometry - Imported bridge geometry
 %
 % Outputs:
 %   tauCent - Matboard shear stress at neutral axis (MPa)
@@ -18,10 +18,11 @@ function [tauCent, tauGlue] = shear_stress(Venv, geometry)
     
     %% 2. Effective shear widths
     
-    % Combined width of webs at neutral axis
-    bCent = geometry.properties.webWidth;
+    % Two webs at the neutral axis
+    nWebs = 2;
+    bCent = nWebs .* geometry.webThickness;
     
-    % Two glue tabs, each with the specified width
+    % Two glue tabs sharing the shear flow
     nGlueTabs = 2;
     bGlue = nGlueTabs * geometry.properties.glueTabWidth;
     
@@ -30,7 +31,7 @@ function [tauCent, tauGlue] = shear_stress(Venv, geometry)
     assert(all(I > 0), ...
         'Moment of inertia must be positive.');
     
-    assert(bCent > 0 && bGlue > 0, ...
+    assert(all(bCent > 0) && bGlue > 0, ...
         'Effective shear widths must be positive.');
     
     assert(isequal(size(Venv), size(I)), ...
