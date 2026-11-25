@@ -338,8 +338,190 @@ xlabel('Position (mm)');
 ylabel('FOS');
 grid on;
 
-%{
-TODO:
-- critical buckling stress
-- factors of safety
-%}
+
+%% 21. Flexural Buckling Case 1
+
+% Design 1
+d1Buck1 = buckling_case1(sigmaTopD1, d1, material);
+
+% Design 2
+d2Buck1 = buckling_case1(sigmaTopD2, d2, material);
+
+%% 22. Compare Buckling Results
+
+fprintf('\n===== BUCKLING CASE 1 =====\n');
+
+fprintf('\n%s\n', d1Name);
+fprintf('Critical stress: %.3f MPa\n', d1Buck1.sigmaCr);
+fprintf('Minimum FOS: %.3f\n', d1Buck1.minFOS);
+
+fprintf('\n%s\n', d2Name);
+fprintf('Critical stress: %.3f MPa\n', d2Buck1.sigmaCr);
+fprintf('Minimum FOS: %.3f\n', d2Buck1.minFOS);
+
+%% 23. Plot Buckling Case 1 FOS
+
+figure;
+
+plot(x, d1Buck1.FOS, 'b', 'LineWidth', 1.5);
+hold on;
+plot(x, d2Buck1.FOS, 'r--', 'LineWidth', 1.5);
+
+yline(1, 'k:', 'Failure Threshold');
+
+xlabel('Position (mm)');
+ylabel('Factor of Safety');
+title('Flexural Buckling Case 1 - Central Top Flange');
+
+legend(d1Name, d2Name);
+xlim([0 1200]);
+
+% Focus on the critical FOS values
+ylim([0, 3 * max(d1Buck1.minFOS, d2Buck1.minFOS)]);
+
+grid on;
+
+
+%% 24. Flexural Buckling Case 2
+
+% Design 1
+d1Buck2 = buckling_case2(sigmaTopD1, d1, material);
+
+% Design 2
+d2Buck2 = buckling_case2(sigmaTopD2, d2, material);
+
+%% 25. Compare Buckling Case 2 Results
+
+fprintf('\n===== BUCKLING CASE 2 =====\n');
+
+fprintf('\n%s\n', d1Name);
+fprintf('Critical stress: %.3f MPa\n', d1Buck2.sigmaCr);
+fprintf('Minimum FOS: %.3f\n', d1Buck2.minFOS);
+
+fprintf('\n%s\n', d2Name);
+fprintf('Critical stress: %.3f MPa\n', d2Buck2.sigmaCr);
+fprintf('Minimum FOS: %.3f\n', d2Buck2.minFOS);
+
+%% 26. Plot Buckling Case 2 FOS
+
+figure;
+
+plot(x, d1Buck2.FOS, 'b', 'LineWidth', 1.5);
+hold on;
+
+plot(x, d2Buck2.FOS, 'r--', 'LineWidth', 1.5);
+
+yline(1, 'k:', 'Failure Threshold');
+
+xlabel('Position (mm)');
+ylabel('Factor of Safety');
+title('Flexural Buckling Case 2 - Side Flanges');
+
+legend(d1Name, d2Name);
+
+xlim([0 1200]);
+
+ylim([0, 3 * max(d1Buck2.minFOS, d2Buck2.minFOS)]);
+
+grid on;
+
+
+
+%% 27. Flexural Buckling Case 3
+
+% Design 1
+d1Buck3 = buckling_case3(sigmaTopD1, d1, material);
+
+% Design 2
+d2Buck3 = buckling_case3(sigmaTopD2, d2, material);
+
+%% 28. Compare Buckling Case 3 Results
+
+fprintf('\n===== BUCKLING CASE 3 =====\n');
+
+fprintf('\n%s\n', d1Name);
+fprintf('Minimum FOS: %.3f\n', d1Buck3.minFOS);
+
+fprintf('\n%s\n', d2Name);
+fprintf('Minimum FOS: %.3f\n', d2Buck3.minFOS);
+
+%% 29. Plot Buckling Case 3 FOS
+
+figure;
+
+plot(x, d1Buck3.FOS, 'b', 'LineWidth', 1.5);
+hold on;
+
+plot(x, d2Buck3.FOS, 'r--', 'LineWidth', 1.5);
+
+yline(1, 'k:', 'Failure Threshold');
+
+xlabel('Position (mm)');
+ylabel('Factor of Safety');
+title('Flexural Buckling Case 3 - Compressed Web');
+
+legend(d1Name, d2Name);
+
+xlim([0 1200]);
+ylim([0, 3 * max(d1Buck3.minFOS, d2Buck3.minFOS)]);
+
+grid on;
+
+
+%% 30. Buckling Case 4 - Shear Buckling
+
+% Minimum FOS excluding Case 4
+otherMinD1 = min([d1FOS.minFOS, ...
+    d1Buck1.minFOS, d1Buck2.minFOS, d1Buck3.minFOS]);
+
+otherMinD2 = min([d2FOS.minFOS, ...
+    d2Buck1.minFOS, d2Buck2.minFOS, d2Buck3.minFOS]);
+
+% Optimize diaphragm count
+d1Buck4 = optimize_diaphragms( ...
+    d1, material, tauCentD1, otherMinD1);
+
+d2Buck4 = optimize_diaphragms( ...
+    d2, material, tauCentD2, otherMinD2);
+
+%% 31. Display Buckling Case 4 Results
+
+fprintf('\n===== BUCKLING CASE 4 =====\n');
+
+fprintf('\n%s\n', d1Name);
+fprintf('Diaphragms: %d\n', d1Buck4.numDiaphragms);
+fprintf('Spacing: %.1f mm\n', d1Buck4.spacing);
+fprintf('Minimum FOS: %.3f\n', d1Buck4.minFOS);
+fprintf('Other minimum FOS: %.3f\n', otherMinD1);
+fprintf('Target reached: %d\n', d1Buck4.converged);
+
+fprintf('\n%s\n', d2Name);
+fprintf('Diaphragms: %d\n', d2Buck4.numDiaphragms);
+fprintf('Spacing: %.1f mm\n', d2Buck4.spacing);
+fprintf('Minimum FOS: %.3f\n', d2Buck4.minFOS);
+fprintf('Other minimum FOS: %.3f\n', otherMinD2);
+fprintf('Target reached: %d\n', d2Buck4.converged);
+
+%% 32. Plot Buckling Case 4 FOS
+
+figure;
+
+plot(x, d1Buck4.FOS, 'b', 'LineWidth', 1.5);
+hold on;
+
+plot(x, d2Buck4.FOS, 'r--', 'LineWidth', 1.5);
+
+yline(1, 'k:', 'Failure Threshold');
+
+xlabel('Position (mm)');
+ylabel('Factor of Safety');
+title('Buckling Case 4 - Web Shear Buckling');
+
+legend(d1Name, d2Name);
+
+xlim([0 1200]);
+
+% Focus on critical FOS values
+ylim([0, 3 * max(d1Buck4.minFOS, d2Buck4.minFOS)]);
+
+grid on;
