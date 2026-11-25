@@ -525,3 +525,113 @@ xlim([0 1200]);
 ylim([0, 3 * max(d1Buck4.minFOS, d2Buck4.minFOS)]);
 
 grid on;
+
+
+%% 33. Results Summary
+
+% Failure modes: material failures and all four buckling cases
+failureModes = { ...
+    'Flexural Tension';
+    'Flexural Compression';
+    'Matboard Shear';
+    'Glue Shear';
+    'Buckling 1 - Central Top Flange';
+    'Buckling 2 - Side Flange';
+    'Buckling 3 - Compressed Web';
+    'Buckling 4 - Web Shear'};
+
+% Design 1: Minimum FOS for each failure mode
+fosD1 = [d1FOS.minTens; d1FOS.minComp; ...
+    d1FOS.minShear; d1FOS.minGlue; ...
+    d1Buck1.minFOS; d1Buck2.minFOS; ...
+    d1Buck3.minFOS; d1Buck4.minFOS];
+
+% Design 2: Minimum FOS for each failure mode
+fosD2 = [d2FOS.minTens; d2FOS.minComp; ...
+    d2FOS.minShear; d2FOS.minGlue; ...
+    d2Buck1.minFOS; d2Buck2.minFOS; ...
+    d2Buck3.minFOS; d2Buck4.minFOS];
+
+%% Determine Governing Failure Modes
+
+[overallD1, criticalD1] = min(fosD1);
+[overallD2, criticalD2] = min(fosD2);
+
+% Maximum force locations
+[~, iV] = max(Venv);
+[~, iM] = max(Menv);
+
+%% Print Results
+
+fprintf('\n============================================================\n');
+fprintf('                   CIV102 BRIDGE ANALYSIS\n');
+fprintf('============================================================\n');
+
+fprintf('Train weight: %.1f N | Support span: %.0f mm\n', ...
+    sum(P), L);
+
+fprintf('Maximum absolute shear: %.2f N at x = %.0f mm\n', ...
+    max(Venv), x(iV));
+
+fprintf('Maximum bending moment: %.2f N mm at x = %.0f mm\n', ...
+    max(Menv), x(iM));
+
+%% Failure Mode Comparison Table
+
+fprintf('\n%-37s %14s %14s\n', ...
+    'Failure Mode', d1Name, d2Name);
+
+fprintf('%s\n', repmat('-', 1, 67));
+
+for i = 1:numel(failureModes)
+    fprintf('%-37s %14.3f %14.3f\n', ...
+        failureModes{i}, fosD1(i), fosD2(i));
+end
+
+fprintf('%s\n', repmat('-', 1, 67));
+
+fprintf('%-37s %14.3f %14.3f\n', ...
+    'OVERALL MINIMUM FOS', overallD1, overallD2);
+
+%% Governing Failure Modes
+
+fprintf('\nGoverning failure mode:\n');
+
+fprintf('  %s: %s\n', ...
+    d1Name, failureModes{criticalD1});
+
+fprintf('  %s: %s\n', ...
+    d2Name, failureModes{criticalD2});
+
+%% Diaphragm Optimization Results
+
+fprintf('\nDIAPHRAGM SELECTION (including two end diaphragms)\n');
+
+fprintf('%-24s %14s %14s\n', ...
+    'Result', d1Name, d2Name);
+
+fprintf('%-24s %14d %14d\n', ...
+    'Number of diaphragms', ...
+    d1Buck4.numDiaphragms, d2Buck4.numDiaphragms);
+
+fprintf('%-24s %11.1f mm %11.1f mm\n', ...
+    'Spacing', d1Buck4.spacing, d2Buck4.spacing);
+
+fprintf('%-24s %14s %14s\n', ...
+    'Target reached', ...
+    stringYesNo(d1Buck4.converged), ...
+    stringYesNo(d2Buck4.converged));
+
+if ~d1Buck4.converged || ~d2Buck4.converged
+    fprintf('\nWARNING: At least one diaphragm search did not reach its target.\n');
+end
+
+%% Helper Function
+
+function result = stringYesNo(flag)
+    if flag
+        result = 'Yes';
+    else
+        result = 'No';
+    end
+end
