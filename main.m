@@ -17,8 +17,8 @@ addpath(fullfile(projectFolder, 'analysis'));
 
 %% 2. Import Data
 
-d1Name = 'Bridge V1';
-d2Name = 'Sample Flat';
+d1Name = 'Bridge V3';
+d2Name = 'Bridge V4';
 
 d1 = importGeometry( ...
     fullfile(projectFolder, 'data', d1Name, ...
@@ -44,7 +44,7 @@ x = d1.x;               % Positions along bridge (mm)
 % P = [91, 91, 67.5, 67.5, 67.5, 67.5];
 
 % Load Case 2: Further Passes
-P_total = 900;
+P_total = 1250;
 P_lighter = P_total/3.629;
 P = [P_lighter/2 * 1.1, P_lighter/2 * 1.1, P_lighter/2, P_lighter/2, P_lighter/2 * 1.529, P_lighter/2 * 1.529];
 
@@ -363,6 +363,8 @@ fprintf('Minimum FOS: %.3f\n', d2Buck1.minFOS);
 
 figure;
 
+subplot(2, 2, 1);
+
 plot(x, d1Buck1.FOS, 'b', 'LineWidth', 1.5);
 hold on;
 plot(x, d2Buck1.FOS, 'r--', 'LineWidth', 1.5);
@@ -370,7 +372,7 @@ plot(x, d2Buck1.FOS, 'r--', 'LineWidth', 1.5);
 yline(1, 'k:', 'Failure Threshold');
 
 xlabel('Position (mm)');
-ylabel('Factor of Safety');
+ylabel('FOS');
 title('Flexural Buckling Case 1 - Central Top Flange');
 
 legend(d1Name, d2Name);
@@ -404,7 +406,7 @@ fprintf('Minimum FOS: %.3f\n', d2Buck2.minFOS);
 
 %% 26. Plot Buckling Case 2 FOS
 
-figure;
+subplot(2, 2, 2);
 
 plot(x, d1Buck2.FOS, 'b', 'LineWidth', 1.5);
 hold on;
@@ -414,10 +416,8 @@ plot(x, d2Buck2.FOS, 'r--', 'LineWidth', 1.5);
 yline(1, 'k:', 'Failure Threshold');
 
 xlabel('Position (mm)');
-ylabel('Factor of Safety');
+ylabel('FOS');
 title('Flexural Buckling Case 2 - Side Flanges');
-
-legend(d1Name, d2Name);
 
 xlim([0 1200]);
 
@@ -447,7 +447,7 @@ fprintf('Minimum FOS: %.3f\n', d2Buck3.minFOS);
 
 %% 29. Plot Buckling Case 3 FOS
 
-figure;
+subplot(2, 2, 3);
 
 plot(x, d1Buck3.FOS, 'b', 'LineWidth', 1.5);
 hold on;
@@ -457,10 +457,8 @@ plot(x, d2Buck3.FOS, 'r--', 'LineWidth', 1.5);
 yline(1, 'k:', 'Failure Threshold');
 
 xlabel('Position (mm)');
-ylabel('Factor of Safety');
+ylabel('FOS');
 title('Flexural Buckling Case 3 - Compressed Web');
-
-legend(d1Name, d2Name);
 
 xlim([0 1200]);
 ylim([0, 3 * max(d1Buck3.minFOS, d2Buck3.minFOS)]);
@@ -504,7 +502,7 @@ fprintf('Target reached: %d\n', d2Buck4.converged);
 
 %% 32. Plot Buckling Case 4 FOS
 
-figure;
+subplot(2, 2, 4);
 
 plot(x, d1Buck4.FOS, 'b', 'LineWidth', 1.5);
 hold on;
@@ -514,10 +512,8 @@ plot(x, d2Buck4.FOS, 'r--', 'LineWidth', 1.5);
 yline(1, 'k:', 'Failure Threshold');
 
 xlabel('Position (mm)');
-ylabel('Factor of Safety');
+ylabel('FOS');
 title('Buckling Case 4 - Web Shear Buckling');
-
-legend(d1Name, d2Name);
 
 xlim([0 1200]);
 
