@@ -338,6 +338,49 @@ xlabel('Position (mm)');
 ylabel('FOS');
 grid on;
 
+
+%% 21. Flexural Buckling Case 1
+
+% Design 1
+d1Buck1 = buckling_case1(sigmaTopD1, d1, material);
+
+% Design 2
+d2Buck1 = buckling_case1(sigmaTopD2, d2, material);
+
+%% 22. Compare Buckling Results
+
+fprintf('\n===== BUCKLING CASE 1 =====\n');
+
+fprintf('\n%s\n', d1Name);
+fprintf('Critical stress: %.3f MPa\n', d1Buck1.sigmaCr);
+fprintf('Minimum FOS: %.3f\n', d1Buck1.minFOS);
+
+fprintf('\n%s\n', d2Name);
+fprintf('Critical stress: %.3f MPa\n', d2Buck1.sigmaCr);
+fprintf('Minimum FOS: %.3f\n', d2Buck1.minFOS);
+
+%% 23. Plot Buckling Case 1 FOS
+
+figure;
+
+plot(x, d1Buck1.FOS, 'b', 'LineWidth', 1.5);
+hold on;
+plot(x, d2Buck1.FOS, 'r--', 'LineWidth', 1.5);
+
+yline(1, 'k:', 'Failure Threshold');
+
+xlabel('Position (mm)');
+ylabel('Factor of Safety');
+title('Flexural Buckling Case 1 - Central Top Flange');
+
+legend(d1Name, d2Name);
+xlim([0 1200]);
+
+% Focus on the critical FOS values
+ylim([0, 3 * max(d1Buck1.minFOS, d2Buck1.minFOS)]);
+
+grid on;
+
 %{
 TODO:
 - critical buckling stress
