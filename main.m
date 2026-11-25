@@ -468,3 +468,60 @@ ylim([0, 3 * max(d1Buck3.minFOS, d2Buck3.minFOS)]);
 grid on;
 
 
+%% 30. Buckling Case 4 - Shear Buckling
+
+% Minimum FOS excluding Case 4
+otherMinD1 = min([d1FOS.minFOS, ...
+    d1Buck1.minFOS, d1Buck2.minFOS, d1Buck3.minFOS]);
+
+otherMinD2 = min([d2FOS.minFOS, ...
+    d2Buck1.minFOS, d2Buck2.minFOS, d2Buck3.minFOS]);
+
+% Optimize diaphragm count
+d1Buck4 = optimize_diaphragms( ...
+    d1, material, tauCentD1, otherMinD1);
+
+d2Buck4 = optimize_diaphragms( ...
+    d2, material, tauCentD2, otherMinD2);
+
+%% 31. Display Buckling Case 4 Results
+
+fprintf('\n===== BUCKLING CASE 4 =====\n');
+
+fprintf('\n%s\n', d1Name);
+fprintf('Diaphragms: %d\n', d1Buck4.numDiaphragms);
+fprintf('Spacing: %.1f mm\n', d1Buck4.spacing);
+fprintf('Minimum FOS: %.3f\n', d1Buck4.minFOS);
+fprintf('Other minimum FOS: %.3f\n', otherMinD1);
+fprintf('Target reached: %d\n', d1Buck4.converged);
+
+fprintf('\n%s\n', d2Name);
+fprintf('Diaphragms: %d\n', d2Buck4.numDiaphragms);
+fprintf('Spacing: %.1f mm\n', d2Buck4.spacing);
+fprintf('Minimum FOS: %.3f\n', d2Buck4.minFOS);
+fprintf('Other minimum FOS: %.3f\n', otherMinD2);
+fprintf('Target reached: %d\n', d2Buck4.converged);
+
+%% 32. Plot Buckling Case 4 FOS
+
+figure;
+
+plot(x, d1Buck4.FOS, 'b', 'LineWidth', 1.5);
+hold on;
+
+plot(x, d2Buck4.FOS, 'r--', 'LineWidth', 1.5);
+
+yline(1, 'k:', 'Failure Threshold');
+
+xlabel('Position (mm)');
+ylabel('Factor of Safety');
+title('Buckling Case 4 - Web Shear Buckling');
+
+legend(d1Name, d2Name);
+
+xlim([0 1200]);
+
+% Focus on critical FOS values
+ylim([0, 3 * max(d1Buck4.minFOS, d2Buck4.minFOS)]);
+
+grid on;
