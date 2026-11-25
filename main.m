@@ -467,7 +467,8 @@ ylim([0, 3 * max(d1Buck3.minFOS, d2Buck3.minFOS)]);
 grid on;
 
 
-%% 30. Buckling Case 4 - Shear Buckling
+
+%% 30. Buckling Case 4 - Nonuniform Diaphragm Optimization
 
 % Minimum FOS excluding Case 4
 otherMinD1 = min([d1FOS.minFOS, ...
@@ -476,12 +477,20 @@ otherMinD1 = min([d1FOS.minFOS, ...
 otherMinD2 = min([d2FOS.minFOS, ...
     d2Buck1.minFOS, d2Buck2.minFOS, d2Buck3.minFOS]);
 
-% Optimize diaphragm count
+% Optimization settings
+step = 10;         % Candidate diaphragm interval (mm)
+minSpacing = 50;   % Minimum diaphragm spacing (mm)
+
+% Optimize diaphragm positions
 d1Buck4 = optimize_diaphragms( ...
-    d1, material, tauCentD1, otherMinD1);
+    d1, material, tauCentD1, otherMinD1, ...
+    step, minSpacing);
 
 d2Buck4 = optimize_diaphragms( ...
-    d2, material, tauCentD2, otherMinD2);
+    d2, material, tauCentD2, otherMinD2, ...
+    step, minSpacing);
+
+%% 31. Display Buckling Case 4 Results
 
 %% 31. Display Buckling Case 4 Results
 
@@ -489,17 +498,24 @@ fprintf('\n===== BUCKLING CASE 4 =====\n');
 
 fprintf('\n%s\n', d1Name);
 fprintf('Diaphragms: %d\n', d1Buck4.numDiaphragms);
-fprintf('Spacing: %.1f mm\n', d1Buck4.spacing);
-fprintf('Minimum FOS: %.3f\n', d1Buck4.minFOS);
-fprintf('Other minimum FOS: %.3f\n', otherMinD1);
-fprintf('Target reached: %d\n', d1Buck4.converged);
+fprintf('Positions (mm): ');
+fprintf('%.0f ', d1Buck4.positions);
+fprintf('\nSpacings (mm): ');
+fprintf('%.0f ', d1Buck4.spacings);
+fprintf('\nMinimum FOS: %.3f\n', d1Buck4.minFOS);
+fprintf('Target reached: %s\n', ...
+    stringYesNo(d1Buck4.converged));
 
 fprintf('\n%s\n', d2Name);
 fprintf('Diaphragms: %d\n', d2Buck4.numDiaphragms);
-fprintf('Spacing: %.1f mm\n', d2Buck4.spacing);
-fprintf('Minimum FOS: %.3f\n', d2Buck4.minFOS);
-fprintf('Other minimum FOS: %.3f\n', otherMinD2);
-fprintf('Target reached: %d\n', d2Buck4.converged);
+fprintf('Positions (mm): ');
+fprintf('%.0f ', d2Buck4.positions);
+fprintf('\nSpacings (mm): ');
+fprintf('%.0f ', d2Buck4.spacings);
+fprintf('\nMinimum FOS: %.3f\n', d2Buck4.minFOS);
+fprintf('Target reached: %s\n', ...
+    stringYesNo(d2Buck4.converged));
+
 
 %% 32. Plot Buckling Case 4 FOS
 
@@ -522,6 +538,37 @@ xlim([0 1200]);
 ylim([0, 3 * max(d1Buck4.minFOS, d2Buck4.minFOS)]);
 
 grid on;
+
+%% Plot Optimized Diaphragm Layouts
+
+figure("Name", "Diaphragm Layout Comparison");
+
+subplot(2, 1, 1);
+stem(d1Buck4.positions, ...
+    ones(size(d1Buck4.positions)), ...
+    'filled', 'LineWidth', 1.5);
+
+title([d1Name, ' - Diaphragm Locations']);
+xlabel('Position (mm)');
+ylabel('Diaphragms');
+xlim([0 L]);
+ylim([0 1.5]);
+yticks([]);
+grid on;
+
+subplot(2, 1, 2);
+stem(d2Buck4.positions, ...
+    ones(size(d2Buck4.positions)), ...
+    'filled', 'LineWidth', 1.5);
+
+title([d2Name, ' - Diaphragm Locations']);
+xlabel('Position (mm)');
+ylabel('Diaphragms');
+xlim([0 L]);
+ylim([0 1.5]);
+yticks([]);
+grid on;
+
 
 
 %% 33. Results Summary
@@ -600,27 +647,34 @@ fprintf('  %s: %s\n', ...
 fprintf('  %s: %s\n', ...
     d2Name, failureModes{criticalD2});
 
-%% Diaphragm Optimization Results
 
-fprintf('\nDIAPHRAGM SELECTION (including two end diaphragms)\n');
+%% Diaphragm Optimization Summary
 
-fprintf('%-24s %14s %14s\n', ...
+fprintf('\nDIAPHRAGM OPTIMIZATION SUMMARY\n');
+
+fprintf('%-25s %14s %14s\n', ...
     'Result', d1Name, d2Name);
 
-fprintf('%-24s %14d %14d\n', ...
+fprintf('%-25s %14d %14d\n', ...
     'Number of diaphragms', ...
-    d1Buck4.numDiaphragms, d2Buck4.numDiaphragms);
+    d1Buck4.numDiaphragms, ...
+    d2Buck4.numDiaphragms);
 
-fprintf('%-24s %11.1f mm %11.1f mm\n', ...
-    'Spacing', d1Buck4.spacing, d2Buck4.spacing);
+fprintf('%-25s %11.1f mm %11.1f mm\n', ...
+    'Average spacing', ...
+    d1Buck4.spacing, d2Buck4.spacing);
 
-fprintf('%-24s %14s %14s\n', ...
+fprintf('%-25s %14.3f %14.3f\n', ...
+    'Case 4 minimum FOS', ...
+    d1Buck4.minFOS, d2Buck4.minFOS);
+
+fprintf('%-25s %14s %14s\n', ...
     'Target reached', ...
     stringYesNo(d1Buck4.converged), ...
     stringYesNo(d2Buck4.converged));
 
 if ~d1Buck4.converged || ~d2Buck4.converged
-    fprintf('\nWARNING: At least one diaphragm search did not reach its target.\n');
+    fprintf('\nWARNING: At least one design did not reach its target.\n');
 end
 
 %% Helper Function
