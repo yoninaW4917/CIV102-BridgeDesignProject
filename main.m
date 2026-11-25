@@ -296,7 +296,7 @@ subplot(2, 2, 1);
 plot(x, d1FOS.FOS_tens, 'b');
 hold on;
 plot(x, d2FOS.FOS_tens, 'r--');
-yline(1, 'k:');
+yline(1, 'w:', 'Failure Threshold');
 ylim([0, max([min(d1FOS.FOS_tens), min(d2FOS.FOS_tens)]) * 3])
 title('Flexural Tension FOS');
 legend(d1Name, d2Name);
@@ -309,7 +309,7 @@ subplot(2, 2, 2);
 plot(x, d1FOS.FOS_comp, 'b');
 hold on;
 plot(x, d2FOS.FOS_comp, 'r--');
-yline(1, 'k:');
+yline(1, 'w:');
 ylim([0, max([min(d1FOS.FOS_comp), min(d2FOS.FOS_comp)]) * 3])
 title('Flexural Compression FOS');
 xlabel('Position (mm)');
@@ -321,7 +321,7 @@ subplot(2, 2, 3);
 plot(x, d1FOS.FOS_shear, 'b');
 hold on;
 plot(x, d2FOS.FOS_shear, 'r--');
-yline(1, 'k:');
+yline(1, 'w:');
 title('Matboard Shear FOS');
 xlabel('Position (mm)');
 ylabel('FOS');
@@ -332,7 +332,7 @@ subplot(2, 2, 4);
 plot(x, d1FOS.FOS_glue, 'b');
 hold on;
 plot(x, d2FOS.FOS_glue, 'r--');
-yline(1, 'k:');
+yline(1, 'w:');
 title('Glue Shear FOS');
 xlabel('Position (mm)');
 ylabel('FOS');
@@ -369,7 +369,7 @@ plot(x, d1Buck1.FOS, 'b', 'LineWidth', 1.5);
 hold on;
 plot(x, d2Buck1.FOS, 'r--', 'LineWidth', 1.5);
 
-yline(1, 'k:', 'Failure Threshold');
+yline(1, 'w:', 'Failure Threshold');
 
 xlabel('Position (mm)');
 ylabel('FOS');
@@ -413,7 +413,7 @@ hold on;
 
 plot(x, d2Buck2.FOS, 'r--', 'LineWidth', 1.5);
 
-yline(1, 'k:', 'Failure Threshold');
+yline(1, 'w:');
 
 xlabel('Position (mm)');
 ylabel('FOS');
@@ -454,7 +454,7 @@ hold on;
 
 plot(x, d2Buck3.FOS, 'r--', 'LineWidth', 1.5);
 
-yline(1, 'k:', 'Failure Threshold');
+yline(1, 'w:');
 
 xlabel('Position (mm)');
 ylabel('FOS');
@@ -509,7 +509,7 @@ hold on;
 
 plot(x, d2Buck4.FOS, 'r--', 'LineWidth', 1.5);
 
-yline(1, 'k:', 'Failure Threshold');
+yline(1, 'w:');
 
 xlabel('Position (mm)');
 ylabel('FOS');
