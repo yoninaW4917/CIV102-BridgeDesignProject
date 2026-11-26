@@ -17,8 +17,8 @@ addpath(fullfile(projectFolder, 'analysis'));
 
 %% 2. Import Data
 
-d1Name = 'Bridge V5';
-d2Name = 'Bridge V6';
+d1Name = 'Bridge V10.1';
+d2Name = 'Bridge V10.3';
 
 d1 = importGeometry( ...
     fullfile(projectFolder, 'data', d1Name, ...
@@ -44,7 +44,7 @@ x = d1.x;               % Positions along bridge (mm)
 % P = [91, 91, 67.5, 67.5, 67.5, 67.5];
 
 % Load Case 2: Further Passes
-P_total = 1400;
+P_total = 1350;
 P_lighter = P_total/3.629;
 P = [P_lighter/2 * 1.1, P_lighter/2 * 1.1, P_lighter/2, P_lighter/2, P_lighter/2 * 1.529, P_lighter/2 * 1.529];
 
@@ -298,7 +298,7 @@ plot(x, d1FOS.FOS_tens, 'b');
 hold on;
 plot(x, d2FOS.FOS_tens, 'r--');
 yline(1, 'w:', 'Failure Threshold');
-ylim([0, max([min(d1FOS.FOS_tens), min(d2FOS.FOS_tens)]) * 3])
+ylim([0.5, max([min(d1FOS.FOS_tens), min(d2FOS.FOS_tens)]) * 1.5])
 title('Flexural Tension FOS');
 legend(d1Name, d2Name);
 xlabel('Position (mm)');
@@ -311,7 +311,8 @@ plot(x, d1FOS.FOS_comp, 'b');
 hold on;
 plot(x, d2FOS.FOS_comp, 'r--');
 yline(1, 'w:');
-ylim([0, max([min(d1FOS.FOS_comp), min(d2FOS.FOS_comp)]) * 3])
+ylim([0.9, max([min(d1FOS.FOS_comp), min(d2FOS.FOS_comp)]) * 1.1])
+xlim([0, 1200])
 title('Flexural Compression FOS');
 xlabel('Position (mm)');
 ylabel('FOS');
@@ -471,11 +472,14 @@ grid on;
 %% 30. Buckling Case 4 - Nonuniform Diaphragm Optimization
 
 % Minimum FOS excluding Case 4
-otherMinD1 = min([d1FOS.minFOS, ...
-    d1Buck1.minFOS, d1Buck2.minFOS, d1Buck3.minFOS]);
+% otherMinD1 = min([d1FOS.minFOS, ...
+%     d1Buck1.minFOS, d1Buck2.minFOS, d1Buck3.minFOS]);
+% 
+% otherMinD2 = min([d2FOS.minFOS, ...
+%     d2Buck1.minFOS, d2Buck2.minFOS, d2Buck3.minFOS]);
 
-otherMinD2 = min([d2FOS.minFOS, ...
-    d2Buck1.minFOS, d2Buck2.minFOS, d2Buck3.minFOS]);
+otherMinD1 = 1;
+otherMinD2 = 1;
 
 % Optimization settings
 step = 10;         % Candidate diaphragm interval (mm)
@@ -489,8 +493,6 @@ d1Buck4 = optimize_diaphragms( ...
 d2Buck4 = optimize_diaphragms( ...
     d2, material, tauCentD2, otherMinD2, ...
     step, minSpacing);
-
-%% 31. Display Buckling Case 4 Results
 
 %% 31. Display Buckling Case 4 Results
 
