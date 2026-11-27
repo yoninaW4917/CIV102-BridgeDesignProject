@@ -406,3 +406,7 @@ The latest shared `main.m` compares Bridge V3 with Bridge V4 and uses a nominal 
 Before finalizing results, verify the actual saved `main.m` calls the nonuniform optimizer and displays **individual diaphragm spacings** rather than presenting `result.spacing` as a uniform distance. Confirm the cross-sectional spreadsheets correspond to the final fabricated design and that all assumptions about bonded layers, plate-edge restraint, diaphragm stiffness, and shear load distribution are defensible.
 
 Future work includes calculating diaphragm matboard consumption, evaluating joints and support bearing, validating the plate-buckling approximations with physical tests, and reconciling numerical predictions against observed bridge performance.
+
+![Release](https://img.shields.io/badge/release-v1.0.0-blue)
+![Language](https://img.shields.io/badge/language-MATLAB-orange)
+![Status](https://img.shields.io/badge/status-development-yellow)
