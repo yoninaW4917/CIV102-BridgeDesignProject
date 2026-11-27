@@ -24,6 +24,7 @@ function result = buckling_case4(geometry, material, tauCent, numDiaphragms)
     
     % Diaphragm spacing (mm)
     a = L / (numDiaphragms - 1);
+    positions = linspace(0, L, numDiaphragms);
     
     %% 2. Validate parameters
     
@@ -54,7 +55,8 @@ function result = buckling_case4(geometry, material, tauCent, numDiaphragms)
     %% 5. Store results
     
     result.numDiaphragms = numDiaphragms;
-    result.spacing = a;
+    result.positions = positions;
+    result.spacings = a;
     result.tauCr = tauCr;
     result.FOS = FOS;
     result.minFOS = min(FOS);

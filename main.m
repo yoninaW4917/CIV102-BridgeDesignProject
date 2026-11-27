@@ -500,20 +500,7 @@ otherMinD2 = min([d2FOS.minFOS, ...
     d2Buck1.minFOS, d2Buck2.minFOS, d2Buck3.minFOS]);
 %}
 
-% Optimization settings
-step = 10;         % Candidate diaphragm interval (mm)
-minSpacing = 50;   % Minimum diaphragm spacing (mm)
-
-% Optimize diaphragm positions
-d1Buck4 = optimize_diaphragms( ...
-    d1, material, tauCentD1, otherMinD1, ...
-    step, minSpacing);
-
-%{
-d2Buck4 = optimize_diaphragms( ...
-    d2, material, tauCentD2, otherMinD2, ...
-    step, minSpacing);
-%}
+d1Buck4 = buckling_case4(d1, material, tauCentD1, 4);
 
 %% 31. Display Buckling Case 4 Results
 
@@ -528,8 +515,10 @@ fprintf('%.0f ', d1Buck4.positions);
 fprintf('\nSpacings (mm): ');
 fprintf('%.0f ', d1Buck4.spacings);
 fprintf('\nMinimum FOS: %.3f\n', d1Buck4.minFOS);
+%{
 fprintf('Target reached: %s\n', ...
     stringYesNo(d1Buck4.converged));
+%}
 
 %{
 fprintf('\n%s\n', d2Name);
@@ -691,12 +680,13 @@ fprintf('%-25s %14d %14d\n', ...
 
 fprintf('%-25s %11.1f mm %11.1f mm\n', ...
     'Average spacing', ...
-    d1Buck4.spacing); %, d2Buck4.spacing
+    d1Buck4.spacings); %, d2Buck4.spacing
 
 fprintf('%-25s %14.3f %14.3f\n', ...
     'Case 4 minimum FOS', ...
     d1Buck4.minFOS); %, d2Buck4.minFOS
 
+%{
 fprintf('%-25s %14s %14s\n', ...
     'Target reached', ...
     stringYesNo(d1Buck4.converged)); %, ...
@@ -705,6 +695,7 @@ fprintf('%-25s %14s %14s\n', ...
 if ~d1Buck4.converged %|| ~d2Buck4.converged
     fprintf('\nWARNING: At least one design did not reach its target.\n');
 end
+%}
 
 %% Helper Function
 
