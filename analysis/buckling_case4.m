@@ -37,26 +37,13 @@ function result = buckling_case4(geometry, material, tauCent, numDiaphragms)
     assert(isequal(size(h), size(tauCent)), ...
         'Web height and shear stress must have matching sizes.');
     
-    %% 3. Shear buckling coefficient
     
-    ratio = a ./ h;
+    %% 3. Critical Shear Buckling Stress
+
+    tauCr = (5 * pi^2 * E) / (12 * (1 - nu^2)) .* ...
+        ((t ./ h).^2 + (t ./ a).^2);
     
-    kv = zeros(size(h));
-    
-    shortPanel = ratio < 1;
-    
-    kv(shortPanel) = 4 + ...
-        5.34 ./ ratio(shortPanel).^2;
-    
-    kv(~shortPanel) = 5.34 + ...
-        4 ./ ratio(~shortPanel).^2;
-    
-    %% 4. Critical shear buckling stress
-    
-    tauCr = (kv .* pi^2 .* E) ./ ...
-        (12 .* (1 - nu^2)) .* (t ./ h).^2;
-    
-    %% 5. Factor of safety
+    %% 4. Factor of safety
     
     FOS = inf(size(tauCent));
     
@@ -64,7 +51,7 @@ function result = buckling_case4(geometry, material, tauCent, numDiaphragms)
     
     FOS(mask) = tauCr(mask) ./ tauCent(mask);
     
-    %% 6. Store results
+    %% 5. Store results
     
     result.numDiaphragms = numDiaphragms;
     result.spacing = a;
