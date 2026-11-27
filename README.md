@@ -178,11 +178,11 @@ The train is modeled as six concentrated axle loads on a **simply supported beam
 
 The resulting envelopes are:
 
-\[
+$$
 V_{\mathrm{env}}(x)=\max_{\mathrm{train\ positions}}|V(x)|,
 \qquad
 M_{\mathrm{env}}(x)=\max_{\mathrm{train\ positions}}M(x).
-\]
+$$
 
 **The SFE and BME are shared by the two designs** because the model uses the same support span and train loading. An envelope is not an SFD or BMD from one train position: its values may come from different positions of the moving train.
 
@@ -192,21 +192,21 @@ Each design uses its own imported sectional properties.
 
 **Bending:**
 
-\[
+$$
 \sigma_{\mathrm{top}}(x)=\frac{M_{\mathrm{env}}(x)[H(x)-\bar y(x)]}{I(x)},
 \qquad
 \sigma_{\mathrm{bottom}}(x)=\frac{M_{\mathrm{env}}(x)\bar y(x)}{I(x)}.
-\]
+$$
 
 These expressions assume `ybar` is measured from the bottom; under positive sagging, the top is compressed and the bottom is in tension.
 
 **Matboard and glue shear:**
 
-\[
+$$
 \tau_{\mathrm{cent}}(x)=\frac{V_{\mathrm{env}}(x)Q_{\mathrm{cent}}(x)}{I(x)[2t_w(x)]},
 \qquad
 \tau_{\mathrm{glue}}(x)=\frac{V_{\mathrm{env}}(x)Q_{\mathrm{glue}}(x)}{I(x)b_{\mathrm{glue}}}.
-\]
+$$
 
 The matboard calculation uses two shear-carrying webs, each of local thickness `geometry.webThickness(x)`, so `bCent = 2 * webThickness`. The glue model uses two effective glue lines (`bGlue = 2 * glueTabWidth`). These load-sharing assumptions and the section properties must match the actual constructed cross-section.
 
@@ -368,9 +368,9 @@ A **higher FOS** means greater capacity relative to the selected applied loading
 
 Under a fixed loading pattern and linear elastic scaling, a provisional failure-load estimate is:
 
-\[
+$$
 P_{\mathrm{failure,estimate}}=P_{\mathrm{analyzed}}\,\min(FOS_{\mathrm{all\ applicable\ modes}}).
-\]
+$$
 
 This extrapolation must be revised if train weight distribution changes with loading stage, or if an unmodeled failure mode controls.
 
