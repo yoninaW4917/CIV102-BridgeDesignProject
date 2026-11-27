@@ -20,8 +20,8 @@ t = geometry.webThickness;
 b = geometry.H - geometry.properties.deckHeight ...
     - geometry.ybar;
 
-% Buckling coefficient (assumed simply supported)
-k = 4;
+% Buckling coefficient 
+k = 6;
 
 %% 2. Validate geometry
 
