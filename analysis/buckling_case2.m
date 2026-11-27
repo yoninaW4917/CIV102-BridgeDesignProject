@@ -25,7 +25,7 @@ function result = buckling_case2(sigmaTop, geometry, material)
     b = geometry.properties.bucklingWidth2;
     
     % Buckling coefficient
-    k = 0.43;
+    k = 0.425;
     
     %% 2. Critical buckling stress
     
