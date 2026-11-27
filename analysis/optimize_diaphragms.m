@@ -123,21 +123,9 @@ function result = optimize_diaphragms(geometry, material, ...
             tp = interp1(x, t, xp, 'linear');
             taup = interp1(x, tau, xp, 'linear');
 
-            % Shear buckling coefficient
-            ratio = a ./ hp;
-            kv = zeros(size(ratio));
-
-            shortPanel = ratio < 1;
-
-            kv(shortPanel) = 4 + ...
-                5.34 ./ ratio(shortPanel).^2;
-
-            kv(~shortPanel) = 5.34 + ...
-                4 ./ ratio(~shortPanel).^2;
-
             % Critical shear buckling stress
-            tauCr = (kv .* pi^2 .* E) ./ ...
-                (12 .* (1 - nu^2)) .* (tp ./ hp).^2;
+            tauCr = (5 * pi^2 * E) / (12 * (1 - nu^2)) .* ...
+                ((tp ./ hp).^2 + (tp ./ a).^2);
 
             % Factor of safety
             FOS = inf(size(taup));
@@ -243,19 +231,9 @@ function result = optimize_diaphragms(geometry, material, ...
         tp = t(mask);
         taup = tau(mask);
 
-        ratio = a ./ hp;
-        kv = zeros(size(ratio));
-
-        shortPanel = ratio < 1;
-
-        kv(shortPanel) = 4 + ...
-            5.34 ./ ratio(shortPanel).^2;
-
-        kv(~shortPanel) = 5.34 + ...
-            4 ./ ratio(~shortPanel).^2;
-
-        tauCrPanel = (kv .* pi^2 .* E) ./ ...
-            (12 .* (1 - nu^2)) .* (tp ./ hp).^2;
+        % Critical shear buckling stress for selected panel
+        tauCrPanel = (5 * pi^2 * E) / (12 * (1 - nu^2)) .* ...
+            ((tp ./ hp).^2 + (tp ./ a).^2);
 
         FOSPanel = inf(size(taup));
         loaded = taup > 1e-10;
