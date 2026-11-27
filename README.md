@@ -58,8 +58,8 @@ Each design has its **own folder** containing exactly two input workbooks: a pos
 In Section 2 of `main.m`, edit:
 
 ```matlab
-d1Name = 'Bridge V1';
-d2Name = 'Sample Flat';
+d1Name = '______';
+d2Name = '______';
 ```
 
 The import statements use each design name to locate:
