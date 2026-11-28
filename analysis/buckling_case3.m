@@ -1,9 +1,9 @@
 
-function result = buckling_case3(sigmaTop, geometry, material)
+function result = buckling_case3(Menv, geometry, material)
 %BUCKLING_CASE3 Flexural buckling of compressed web.
 %
 % Inputs:
-%   sigmaTop - Applied top compression stress (MPa)
+%   Menv     - Applied bending moment envelope (N mm)
 %   geometry - Imported bridge geometry
 %   material - Matboard material properties
 %
@@ -20,7 +20,7 @@ t = geometry.webThickness;
 b = geometry.H - geometry.properties.deckHeight ...
     - geometry.ybar;
 
-% Buckling coefficient (assumed simply supported)
+% Buckling coefficient for assumed web model
 k = 6;
 
 %% 2. Validate geometry
@@ -28,21 +28,34 @@ k = 6;
 assert(all(b > 0), ...
     'Compressed web height must be positive.');
 
+assert(all(geometry.I > 0), ...
+    'Second moment of area must be positive.');
+
+assert(isequal(size(Menv), size(b)), ...
+    'Moment envelope and web geometry must match.');
+
 %% 3. Critical buckling stress
 
 sigmaCr = (k * pi^2 * E) / ...
     (12 * (1 - nu^2)) .* (t ./ b).^2;
 
-%% 4. Factor of safety
+%% 4. Applied maximum web compression stress
 
-FOS = inf(size(sigmaTop));
-mask = sigmaTop > 1e-10;
+% Stress at the top of the web, below the top flange
+sigmaWeb = Menv .* b ./ geometry.I;
 
-FOS(mask) = sigmaCr(mask) ./ sigmaTop(mask);
+%% 5. Factor of safety
 
-%% 5. Store results
+FOS = inf(size(sigmaWeb));
+
+mask = sigmaWeb > 1e-10;
+
+FOS(mask) = sigmaCr(mask) ./ sigmaWeb(mask);
+
+%% 6. Store results
 
 result.sigmaCr = sigmaCr;
+result.sigmaWeb = sigmaWeb;
 result.FOS = FOS;
 result.minFOS = min(FOS);
 
