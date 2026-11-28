@@ -17,8 +17,8 @@ addpath(fullfile(projectFolder, 'analysis'));
 
 %% 2. Import Data
 
-d1Name = 'Bridge V10.5';
-d2Name = 'Bridge V10.4';
+d1Name = 'Bridge V10.6';
+d2Name = 'Bridge V11';
 
 d1 = importGeometry( ...
     fullfile(projectFolder, 'data', d1Name, ...

@@ -19,7 +19,7 @@ function result = buckling_case1(sigmaTop, geometry, material)
     
     E = material.E;
     nu = material.nu;
-    t = geometry.properties.deckHeight;
+    t = geometry.deckThickness;
     
     b = geometry.properties.bucklingWidth1;
     
@@ -28,8 +28,8 @@ function result = buckling_case1(sigmaTop, geometry, material)
     
     %% 2. Critical buckling stress
     
-    sigmaCr = (k * pi^2 * E) / ...
-        (12 * (1 - nu^2)) * (t / b)^2;
+    sigmaCr = (k * pi^2 * E) ./ ...
+        (12 * (1 - nu^2)) .* (t ./ b).^2;
     
     %% 3. Factor of safety
     
@@ -37,8 +37,11 @@ function result = buckling_case1(sigmaTop, geometry, material)
     
     % Avoid dividing by near-zero applied stresses
     mask = sigmaTop > 1e-10;
+
+    size(sigmaCr)
+    size(sigmaTop(mask))
     
-    FOS(mask) = sigmaCr ./ sigmaTop(mask);
+    FOS(mask) = sigmaCr(mask) ./ sigmaTop(mask);
     
     %% 4. Store results
     
