@@ -17,7 +17,7 @@ addpath(fullfile(projectFolder, 'analysis'));
 
 %% 2. Import Data
 
-d1Name = 'Bridge V10.1';
+d1Name = 'Bridge V1';
 d2Name = 'Bridge V10.3';
 
 d1 = importGeometry( ...
@@ -678,6 +678,31 @@ fprintf('%-25s %14s %14s\n', ...
 if ~d1Buck4.converged || ~d2Buck4.converged
     fprintf('\nWARNING: At least one design did not reach its target.\n');
 end
+
+
+%% D1 Splicing Optimization
+fprintf('\nD1 SPLICING OPTIMIZATION SUMMARY\n');
+
+splice = web_splice(d1, material, ...
+    Menv, tauCentD1, 117, 2);
+
+fprintf(' Required overlap: %.2f mm\n', ...
+    splice.overlapLength);
+
+fprintf(' Required bond area: %.2f mm^2\n', ...
+    splice.bondArea);
+
+fprintf('\nD2 SPLICING OPTIMIZATION SUMMARY\n');
+
+splice = web_splice(d2, material, ...
+    Menv, tauCentD1, 117, 2);
+
+fprintf(' Required overlap: %.2f mm\n', ...
+    splice.overlapLength);
+
+fprintf(' Required bond area: %.2f mm^2\n', ...
+    splice.bondArea);
+
 
 %% Helper Function
 
