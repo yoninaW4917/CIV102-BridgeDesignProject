@@ -431,11 +431,8 @@ grid on;
 
 %% 27. Flexural Buckling Case 3
 
-% Design 1
-d1Buck3 = buckling_case3(sigmaTopD1, d1, material);
-
-% Design 2
-d2Buck3 = buckling_case3(sigmaTopD2, d2, material);
+d1Buck3 = buckling_case3(Menv, d1, material);
+d2Buck3 = buckling_case3(Menv, d2, material);
 
 %% 28. Compare Buckling Case 3 Results
 
