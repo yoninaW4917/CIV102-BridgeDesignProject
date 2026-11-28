@@ -27,6 +27,8 @@ geometry.Qglue = toNumbers(raw(2:end, 7));
 geometry.Qcent = toNumbers(raw(2:end, 8));
 % Web thickness at every position (mm)
 geometry.webThickness = toNumbers(raw(2:end, 9));
+% Deck thickness at every position (mm)
+geometry.deckThickness = toNumbers(raw(2:end, 10));
 
 %% 2. Import design properties
 
