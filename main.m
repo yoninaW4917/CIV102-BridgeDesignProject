@@ -17,8 +17,8 @@ addpath(fullfile(projectFolder, 'analysis'));
 
 %% 2. Import Data
 
-d1Name = 'Bridge V10.1';
-d2Name = 'Bridge V10.3';
+d1Name = 'Bridge V10.5';
+d2Name = 'Bridge V10.4';
 
 d1 = importGeometry( ...
     fullfile(projectFolder, 'data', d1Name, ...
@@ -44,7 +44,7 @@ x = d1.x;               % Positions along bridge (mm)
 % P = [91, 91, 67.5, 67.5, 67.5, 67.5];
 
 % Load Case 2: Further Passes
-P_total = 1350;
+P_total = 1330;
 P_lighter = P_total/3.629;
 P = [P_lighter/2 * 1.1, P_lighter/2 * 1.1, P_lighter/2, P_lighter/2, P_lighter/2 * 1.529, P_lighter/2 * 1.529];
 
