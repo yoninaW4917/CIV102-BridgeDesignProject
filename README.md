@@ -4,7 +4,7 @@
 
 MATLAB-based structural analysis and design comparison for the CIV102 Matboard Bridge Design Project. The repository evaluates simply supported, variable- or constant-depth matboard box-girder designs under a moving six-axle train, using cross-sectional properties derived from Onshape.
 
-The workflow calculates applied shear forces and bending moments, evaluates material and plate-buckling failure modes, and compares the factors of safety (FOS) of two bridge designs. A preliminary diaphragm-selection routine increases the number of equally spaced diaphragms until web shear buckling is no longer the governing calculated failure mode.
+The workflow calculates applied shear forces and bending moments, evaluates material and plate-buckling failure modes, and compares the factors of safety (FOS) of two bridge designs. A nonuniform diaphragm optimizer uses dynamic programming to identify the fewest web panels needed to keep Case 4 shear-buckling FOS at or above the minimum FOS of the other evaluated failure modes. It considers local web height, thickness, applied shear stress, and thickness-transition locations.
 
 ## 1. Project references
 
@@ -31,14 +31,14 @@ CIV102-BridgeDesignProject/
 │   ├── buckling_case2.m           # Top-flange outstand buckling
 │   ├── buckling_case3.m           # Compressed web buckling
 │   ├── buckling_case4.m           # Web shear buckling for a diaphragm count
-│   └── optimize_diaphragms.m      # Iterative equal-spacing diaphragm selection
+│   └── optimize_diaphragms.m      # Nonuniform diaphragm layout optimization
 ├── data/
-│   ├── Bridge V1/
-│   │   ├── Bridge V1.xlsx
-│   │   └── Bridge V1 Properties.xlsx
-│   └── Sample Flat/
-│       ├── Sample Flat.xlsx
-│       └── Sample Flat Properties.xlsx
+│   ├── Bridge V3/
+│   │   ├── Bridge V3.xlsx
+│   │   └── Bridge V3 Properties.xlsx
+│   └── Bridge V4/
+│       ├── Bridge V4.xlsx
+│       └── Bridge V4 Properties.xlsx
 └── README.md
 ```
 
@@ -58,8 +58,8 @@ Each design has its **own folder** containing exactly two input workbooks: a pos
 In Section 2 of `main.m`, edit:
 
 ```matlab
-d1Name = 'Bridge V1';
-d2Name = 'Sample Flat';
+d1Name = 'Bridge V3';
+d2Name = 'Bridge V4';
 ```
 
 The import statements use each design name to locate:
@@ -69,16 +69,16 @@ data/<Design Name>/<Design Name>.xlsx
 data/<Design Name>/<Design Name> Properties.xlsx
 ```
 
-For example, to compare a new version against the current bridge, create `data/Bridge V2/` with the corresponding files, then set `d2Name = 'Bridge V2';`.
+For example, to compare a new design against Bridge V3, create `data/Bridge V5/` with the matching pair of workbooks, then set `d2Name = 'Bridge V5';`.
 
 The current `main.m` compares **two designs per run**. Although its analysis functions are reusable for future designs, comparisons of more than two designs simultaneously would require extending the controller in `main.m`.
 
 ### Choose the train loading
 
-The uploaded `main.m` currently uses **Load Case 2, a later-pass loading approximation, with `P_total = 900` N**:
+The latest shared `main.m` uses **Load Case 2, a later-pass loading approximation, with `P_total = 1250` N**:
 
 ```matlab
-P_total = 900;
+P_total = 1250;
 P_lighter = P_total / 3.629;
 P = [P_lighter/2 * 1.1, P_lighter/2 * 1.1, ...
      P_lighter/2, P_lighter/2, ...
@@ -114,31 +114,41 @@ The geometry workbook contains a row for each sampled position along the analyti
 | F | Total section height | `geometry.H` | mm |
 | G | First moment of area at glue connection | `geometry.Qglue` | mm³ |
 | H | First moment of area at neutral axis | `geometry.Qcent` | mm³ |
+| I | Web thickness of one web at each position | `geometry.webThickness` | mm |
 
 The import function ignores the header row and reads the designated columns. Verify that exported values use the same units and reference coordinates across all designs.
 
 ### Design-properties workbook
 
-The companion Properties workbook stores parameters that do not require a separate value for every bridge position. These include matboard and deck dimensions, web and glue-tab dimensions, whether the web droops, arc parameters where applicable, and the unsupported widths for top-flange buckling Cases 1 and 2.
+The companion Properties workbook stores scalar configuration values, including deck width and height, glue-tab dimensions, web-to-web distance, web-to-edge distance, initial web dimensions, web droop/arc parameters where applicable, bridge length, and whether the web thickness changes.
 
-Common fields are accessible through `geometry.properties`, for example:
+Common fields used by the current analysis include:
 
 ```matlab
 d1.properties.deckWidth
 d1.properties.deckHeight
-d1.properties.webWidth
 d1.properties.glueTabWidth
+d1.properties.webToWebDistance
+d1.properties.webToEdgeDistance
 d1.properties.bucklingWidth1
 d1.properties.bucklingWidth2
+d1.webThickness
 ```
 
-For the compressed web in **Buckling Case 3**, the modeled width is calculated from the position-dependent geometry rather than stored separately:
+The importer should derive **Case 1 central-flange width** from `webToWebDistance` and **Case 2 side-outstand width** from `webToEdgeDistance`, provided the exported distances represent the unsupported plate dimensions (not merely centre-line distances):
+
+```matlab
+geometry.properties.bucklingWidth1 = geometry.properties.webToWebDistance;
+geometry.properties.bucklingWidth2 = geometry.properties.webToEdgeDistance;
+```
+
+The compressed web width for **Buckling Case 3** is calculated at each span position:
 
 ```matlab
 b3 = geometry.H - geometry.properties.deckHeight - geometry.ybar;
 ```
 
-This expression assumes `ybar` is measured **upward from the bottom** and that the resulting distance correctly describes the unsupported compressed portion of the web. It must be checked against the cross-section.
+This expression assumes `ybar` is measured **upward from the bottom** and that the plate segment so defined matches the intended compressed-web model. `webThickness` is position-dependent and may change abruptly at reinforcement transitions. The exported `A`, `I`, `ybar`, `Qcent`, and `Qglue` must describe the *same physical section* as the thickness vector; do not vary thickness alone without updating other section properties if they are affected.
 
 ### Shared material properties
 
@@ -154,7 +164,7 @@ This expression assumes `ybar` is measured **upward from the bottom** and that t
 | Poisson's ratio | `material.nu` | 0.2 |
 | Contact cement shear strength | `material.tauG` | Up to 2 MPa |
 
-The stated glue strength requires correct application and at least **72 hours of curing**. Geometric thicknesses used in buckling checks must also reflect the effective physical plate construction, which may differ from the nominal single-sheet matboard thickness.
+The stated glue strength requires correct application and at least **72 hours of curing**. Buckling calculations must use the correct *effective* plate thickness: the central flange can be multilayered (`deckHeight`) if the layers act compositely, while Cases 3 and 4 use the local `webThickness`. Fully bonded composite action must be justified.
 
 ## 5. Calculation workflow
 
@@ -168,11 +178,11 @@ The train is modeled as six concentrated axle loads on a **simply supported beam
 
 The resulting envelopes are:
 
-\[
+$$
 V_{\mathrm{env}}(x)=\max_{\mathrm{train\ positions}}|V(x)|,
 \qquad
 M_{\mathrm{env}}(x)=\max_{\mathrm{train\ positions}}M(x).
-\]
+$$
 
 **The SFE and BME are shared by the two designs** because the model uses the same support span and train loading. An envelope is not an SFD or BMD from one train position: its values may come from different positions of the moving train.
 
@@ -182,23 +192,23 @@ Each design uses its own imported sectional properties.
 
 **Bending:**
 
-\[
+$$
 \sigma_{\mathrm{top}}(x)=\frac{M_{\mathrm{env}}(x)[H(x)-\bar y(x)]}{I(x)},
 \qquad
 \sigma_{\mathrm{bottom}}(x)=\frac{M_{\mathrm{env}}(x)\bar y(x)}{I(x)}.
-\]
+$$
 
 These expressions assume `ybar` is measured from the bottom; under positive sagging, the top is compressed and the bottom is in tension.
 
 **Matboard and glue shear:**
 
-\[
-\tau_{\mathrm{cent}}(x)=\frac{V_{\mathrm{env}}(x)Q_{\mathrm{cent}}(x)}{I(x)b_{\mathrm{cent}}},
+$$
+\tau_{\mathrm{cent}}(x)=\frac{V_{\mathrm{env}}(x)Q_{\mathrm{cent}}(x)}{I(x)[2t_w(x)]},
 \qquad
 \tau_{\mathrm{glue}}(x)=\frac{V_{\mathrm{env}}(x)Q_{\mathrm{glue}}(x)}{I(x)b_{\mathrm{glue}}}.
-\]
+$$
 
-The effective widths depend on the actual web and glue-joint load paths. The initial glue model assumes two effective glue lines; validate this assumption for new designs.
+The matboard calculation uses two shear-carrying webs, each of local thickness `geometry.webThickness(x)`, so `bCent = 2 * webThickness`. The glue model uses two effective glue lines (`bGlue = 2 * glueTabWidth`). These load-sharing assumptions and the section properties must match the actual constructed cross-section.
 
 ### C. Material factors of safety
 
@@ -215,46 +225,88 @@ All divisions are performed **element by element** along the span. The function 
 
 ### D. Thin-plate buckling factors of safety
 
-The four additional failure checks are:
+The analysis checks four elastic plate-buckling mechanisms in addition to the four material-strength limits:
 
-| Case | Region | Main geometric quantity |
+| Case | Region | Model parameter |
 |---|---|---|
-| 1 | Central top flange | Unsupported central-flange width |
-| 2 | Top-flange outstands | Unsupported side-flange width |
-| 3 | Compressed portion of web | Varying compressed web height |
-| 4 | Web shear buckling | Web height and diaphragm spacing |
+| 1 | Central top flange | Central unsupported flange width; compression coefficient `k = 4` |
+| 2 | Top-flange side outstands | Side unsupported width; outstand coefficient according to assumed edge restraint |
+| 3 | Compressed portion of the webs | Local compressed web height; course-model coefficient `k = 6` |
+| 4 | Web shear buckling between diaphragms | Local web thickness and height; variable panel length `a` |
 
-Cases 1–3 compare critical **compressive** plate-buckling stress against top-fibre compression demand. Case 4 compares critical **shear** buckling stress against web shear demand.
+Cases 1–3 compare critical **compressive** buckling stress with the modeled top-fibre compression stress:
 
-The current implementation uses classical elastic plate-buckling approximations:
+$$
+\sigma_{\mathrm{cr}}=\frac{k\pi^2 E}{12(1-\nu^2)}\left(\frac{t}{b}\right)^2.
+$$
 
-\[
-\sigma_{\mathrm{cr}}=\frac{k\pi^2E}{12(1-\nu^2)}\left(\frac{t}{b}\right)^2,
-\qquad
-\tau_{\mathrm{cr}}=\frac{k_v\pi^2E}{12(1-\nu^2)}\left(\frac{t}{h}\right)^2.
-\]
+For Case 1, the top deck thickness (`geometry.properties.deckHeight`) is used as the effective plate thickness **only if the bonded layers act together**. For Cases 3 and 4, the local web thickness is obtained from the position-dependent geometry spreadsheet. The selected `k` factors and edge-restraint assumptions must be checked against the construction and course model.
 
-The assumed coefficients and supported/free-edge conditions must be checked against the actual cross-section and course material. In particular, the Case 3 web is under a bending-stress gradient rather than uniform compression. These checks are simplified design estimates, not a complete plate or connection analysis.
+#### Case 4: equation used in the latest code
 
-### E. Diaphragm selection for Case 4
+The current `buckling_case4.m` **and** `optimize_diaphragms.m` implement the same shear-buckling expression from the team's supplied Case 4 calculations:
 
-The current selection algorithm assumes **at least two diaphragms**, one at each end of the analytical span, with all diaphragms equally spaced:
+$$
+\boxed{\tau_{\mathrm{cr}}(x,a)=\frac{5\pi^2 E}{12(1-\nu^2)}\left[\left(\frac{t_w(x)}{h(x)}\right)^2+\left(\frac{t_w(x)}{a}\right)^2\right]}
+$$
 
-\[
-a=\frac{1200}{n-1},\qquad n\geq2.
-\]
+where `t_w(x) = geometry.webThickness(x)` is the thickness of one web, `h(x) = geometry.H(x) - geometry.properties.deckHeight` is the idealized unsupported web height, and `a` is the length of the panel between adjacent diaphragms. All lengths are in millimetres, and stress is returned in MPa when `E` is in MPa. The coefficient **5** is the assumed coefficient in the supplied working notes; the CIV102 project handout specifies matboard material properties but does **not** independently prescribe this Case 4 coefficient.
 
-`optimize_diaphragms.m`:
+In MATLAB, both functions use:
 
-1. Starts with `numDiaphragms = 2` (spacing = 1,200 mm).
-2. Calls `buckling_case4.m` to calculate the minimum web shear-buckling FOS.
-3. Compares Case 4 against the **smallest FOS from all other included failure checks**.
-4. Increments the diaphragm count if shear buckling still governs.
-5. Stops when Case 4 no longer governs, or when the configured search limit is reached.
+```matlab
+tauCr = (5 * pi^2 * E) / (12 * (1 - nu^2)) .* ...
+    ((t ./ h).^2 + (t ./ a).^2);
+```
 
-The returned `converged` flag indicates whether this criterion was met. When `converged` is false, the returned count is **not** a validated optimal arrangement.
+The optimizer uses `tp`, `hp` for a candidate panel in place of `t`, `h`. Unlike a model that uses only a fixed coefficient times `(t/h)^2`, this equation retains diaphragm-spacing dependence through `(t/a)^2`. Its applicability to tapered, locally reinforced, imperfectly bonded matboard panels must still be verified.
 
-This is an **equal-spacing screening method**, not a complete diaphragm optimization. It does not yet verify diaphragm attachment strength, material budget, buckling restraint effectiveness, or construction feasibility. In particular, it should not be used to claim that actual diaphragms will provide the idealized restraint without validation.
+### E. Nonuniform diaphragm location optimization
+
+`optimize_diaphragms.m` uses **dynamic programming**, not a loop that repeatedly inserts evenly spaced diaphragms. Diaphragms at the two support ends are mandatory. Additional diaphragms may be placed at different positions along the support span.
+
+**Objective:** choose the *fewest diaphragms* for which every selected panel meets the Case 4 target:
+
+$$
+\min n_{\mathrm{diaphragms}}\quad\text{subject to}\quad
+\min_{x\in[x_i,x_{i+1}]}\frac{\tau_{\mathrm{cr}}(x,a_i)}{\tau_{\mathrm{applied}}(x)}
+\ge FOS_{\mathrm{other,min}},\qquad a_i=x_{i+1}-x_i.
+$$
+
+If multiple qualifying arrangements use the same minimum number of diaphragms, the algorithm chooses the one with the **highest minimum Case 4 FOS**, not necessarily the least matboard area.
+
+**Algorithm:**
+
+1. Generate candidate diaphragm positions at a configurable spacing (`step`, default **10 mm**) and include both support ends and detected web-thickness-transition positions.
+2. For every possible pair of candidate positions `(i, j)` with separation at least `minSpacing` (default **50 mm**), calculate the panel length `a = candidates(j) - candidates(i)`. Evaluate local web height, thickness, and applied shear stress at sampled positions within the entire panel.
+3. Compute each candidate panel's minimum Case 4 FOS using the formula above. Store the result in `panelFOS(i,j)`; panels below `otherMinFOS` cannot be used.
+4. Use dynamic programming to connect acceptable panels from the left to the right support. Record the fewest panels needed to reach each candidate location (`dp`) and the optimal preceding location (`previous`). This does **not** enumerate all full diaphragm-layout combinations.
+5. Reconstruct the selected layout and recalculate the Case 4 FOS distribution to return the diaphragm positions, individual spacings, count, minimum FOS and whether the target was reached (`converged`).
+
+For a 1,200 mm span sampled every 10 mm there are **121 regular candidate positions** and **7,260 potential start–end panels** before adding thickness transitions or enforcing construction spacing. The optimizer then selects a much smaller set of panels, with no gaps, to cover the full span. The search is optimal **within this candidate grid and the stated FOS model**, not necessarily for the physical bridge.
+
+The current signature is:
+
+```matlab
+result = optimize_diaphragms(geometry, material, ...
+    tauCent, otherMinFOS, step, minSpacing);
+```
+
+Example `main.m` calls:
+
+```matlab
+step = 10;
+minSpacing = 50;
+
+d1Buck4 = optimize_diaphragms(d1, material, tauCentD1, ...
+    otherMinD1, step, minSpacing);
+d2Buck4 = optimize_diaphragms(d2, material, tauCentD2, ...
+    otherMinD2, step, minSpacing);
+```
+
+The optimizer outputs `positions`, `spacings`, `numDiaphragms`, `spacing` (the **mean** of the nonuniform spacings, retained for backwards compatibility), `FOS`, `tauCr`, `minFOS`, `targetFOS`, and `converged`. If the target is not achieved, the fallback two-end layout is **not** an optimized solution.
+
+`buckling_case4.m` remains available for a **separate equal-spacing check** given a total diaphragm count; the nonuniform optimizer evaluates individual panel lengths internally and does not call `buckling_case4.m`.
 
 ## 6. MATLAB function reference
 
@@ -271,8 +323,8 @@ This is an **equal-spacing screening method**, not a complete diaphragm optimiza
 | `buckling_case1.m` | Estimates elastic buckling of the internal top-flange plate. | Top stress, geometry, material → capacity/FOS |
 | `buckling_case2.m` | Estimates elastic buckling of top-flange outstands. | Top stress, geometry, material → capacity/FOS |
 | `buckling_case3.m` | Estimates flexural buckling in the compressed web portion with variable depth. | Top stress, geometry, material → capacity/FOS |
-| `buckling_case4.m` | Estimates web shear buckling for a specified total diaphragm count. | Geometry, material, web stress, count → capacity/FOS |
-| `optimize_diaphragms.m` | Increases equally spaced diaphragm count until Case 4 ceases to govern or the search limit is reached. | Geometry, material, web stress, other minimum FOS → selected configuration |
+| `buckling_case4.m` | Calculates Case 4 using the supplied coefficient-5 equation for a specified **uniform** diaphragm count. | Geometry, material, web stress, count → capacity/FOS |
+| `optimize_diaphragms.m` | Evaluates candidate web panels and uses dynamic programming to select the fewest **nonuniform** diaphragms meeting the Case 4 target. | Geometry, material, web stress, other minimum FOS, optional step/minimum spacing → selected configuration |
 | `main.m` | Orchestrates imports, loading, per-design analysis, results printing, and plots. | Selected designs and loading parameters → MATLAB workspace/figures |
 
 ## 7. Understanding the comparison results
@@ -305,6 +357,9 @@ sigmaTopD1(601)       % Top compression stress at x = 600 mm
 d1FOS.FOS_comp(601)   % Compression material FOS at x = 600 mm
 d1FOS.minFOS          % Governing material-strength FOS
 d1Buck4.minFOS        % Selected layout's Case 4 shear-buckling FOS
+d1Buck4.positions     % Optimized diaphragm positions, mm
+d1Buck4.spacings      % Individual panel lengths, mm
+d1Buck4.converged     % Whether Case 4 reaches the target
 ```
 
 For 1 mm data beginning at `x = 0`, the MATLAB array index is `x + 1`. For other sampling grids, locate the index from `geometry.x` rather than assuming this offset.
@@ -313,9 +368,9 @@ A **higher FOS** means greater capacity relative to the selected applied loading
 
 Under a fixed loading pattern and linear elastic scaling, a provisional failure-load estimate is:
 
-\[
+$$
 P_{\mathrm{failure,estimate}}=P_{\mathrm{analyzed}}\,\min(FOS_{\mathrm{all\ applicable\ modes}}).
-\]
+$$
 
 This extrapolation must be revised if train weight distribution changes with loading stage, or if an unmodeled failure mode controls.
 
@@ -337,15 +392,21 @@ For designs of the **same general box-girder topology**, the analysis functions 
 - Moving-load envelopes are **numerical approximations** evaluated at discrete train positions and bridge sections.
 - Positive bending places the modeled top fibre in compression and bottom fibre in tension; `ybar` is assumed measured upward from the bottom.
 - Applied shear and glue stresses rely on the correct `Q` values, effective material widths, and assumed connection load-sharing.
-- Plate-buckling checks use idealized coefficients and edge restraints. The compressed-web model and diaphragm-restraint model require additional engineering justification.
-- The diaphragm search assumes equal spacing and does **not** enforce matboard consumption, diaphragm strength, or glue connection requirements.
+- Buckling checks use idealized plate coefficients and edge restraints. Case 4 uses the supplied coefficient-5 formula; the handout does not validate it as a matboard-specific law. The compressed-web and diaphragm-restraint models require additional engineering justification.
+- The diaphragm search uses **nonuniform** candidate positions and does **not** enforce total matboard consumption, diaphragm stiffness, diaphragm strength, or glue connection requirements. Its 50 mm minimum spacing is a configurable fabrication assumption, not a course-specified limit.
 - Splice failure, local bearing at supports, cross-sectional distortion, imperfections, and other construction effects may limit real performance below the analytical prediction.
 - The reported `failure_loads.m` minimum is the **material-only** minimum; a final governing result must also include the buckling checks and any additional mechanisms relevant to the selected design.
 
 **Use the MATLAB output as engineering evidence for comparing design iterations, not as a guarantee of the physical failure load.**
 
-## 10. Development status
+## 10. Development status and verification
 
-The uploaded `main.m` establishes the geometry import, loading analysis, applied stresses, and material-FOS comparison. The subsequent Buckling Cases 1–4 and diaphragm-selection workflow are documented here according to the functions developed for the project; verify that those files and their calls have been saved in the repository before running the full eight-mode analysis.
+The latest shared `main.m` compares Bridge V3 with Bridge V4 and uses a nominal 1,250 N later-pass train approximation. The project includes four material FOS checks, four buckling checks, an overall governing-FOS summary, and nonuniform diaphragm optimization. The latest shared `buckling_case4.m` and `optimize_diaphragms.m` implement the same coefficient-5 equation directly; **no additional `case4_panel_fos.m` file is required**.
 
-Future work includes validating all buckling assumptions, checking the diaphragm material budget and connection strength, integrating an overall governing FOS/failure-load summary, and reconciling the predictions with physical bridge-test results.
+Before finalizing results, verify the actual saved `main.m` calls the nonuniform optimizer and displays **individual diaphragm spacings** rather than presenting `result.spacing` as a uniform distance. Confirm the cross-sectional spreadsheets correspond to the final fabricated design and that all assumptions about bonded layers, plate-edge restraint, diaphragm stiffness, and shear load distribution are defensible.
+
+Future work includes calculating diaphragm matboard consumption, evaluating joints and support bearing, validating the plate-buckling approximations with physical tests, and reconciling numerical predictions against observed bridge performance.
+
+![Release](https://img.shields.io/badge/release-v1.0.0-blue)
+![Language](https://img.shields.io/badge/language-MATLAB-orange)
+![Status](https://img.shields.io/badge/status-development-yellow)
