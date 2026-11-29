@@ -45,7 +45,7 @@ function result = buckling_case1(sigmaTop, geometry, material)
     
     %% 4. Store results
     
-    result.sigmaCr = sigmaCr;
+    result.sigmaCr = min(sigmaCr);
     result.FOS = FOS;
     result.minFOS = min(FOS);
 
