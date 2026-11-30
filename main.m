@@ -17,8 +17,8 @@ addpath(fullfile(projectFolder, 'analysis'));
 
 %% 2. Import Data
 
-d1Name = 'Bridge V10.6';
-d2Name = 'Bridge V11';
+d1Name = 'Bridge V11';
+d2Name = 'Bridge V11.1';
 
 d1 = importGeometry( ...
     fullfile(projectFolder, 'data', d1Name, ...
@@ -320,9 +320,9 @@ grid on;
 
 % Matboard shear
 subplot(2, 2, 3);
-plot(x, d1FOS.FOS_shear, 'b');
+plot(x, d1FOS.FOS_shear, 'b', 'LineWidth', 1.5);
 hold on;
-plot(x, d2FOS.FOS_shear, 'r--');
+plot(x, d2FOS.FOS_shear, 'r--', 'LineWidth', 1.5);
 yline(1, 'w:');
 title('Matboard Shear FOS');
 xlabel('Position (mm)');
@@ -331,9 +331,9 @@ grid on;
 
 % Glue shear
 subplot(2, 2, 4);
-plot(x, d1FOS.FOS_glue, 'b');
+plot(x, d1FOS.FOS_glue, 'b', 'LineWidth', 1.5);
 hold on;
-plot(x, d2FOS.FOS_glue, 'r--');
+plot(x, d2FOS.FOS_glue, 'r--', 'LineWidth', 1.5);
 yline(1, 'w:');
 title('Glue Shear FOS');
 xlabel('Position (mm)');
@@ -603,6 +603,37 @@ fosD2 = [d2FOS.minTens; d2FOS.minComp; ...
 % Maximum force locations
 [~, iV] = max(Venv);
 [~, iM] = max(Menv);
+
+%% Plot Overall FOS
+
+minFOSD1 = min([d1FOS.FOS_tens d1FOS.FOS_comp ...
+    d1FOS.FOS_shear d1FOS.FOS_glue ...
+    d1Buck1.FOS d1Buck2.FOS ...
+    d1Buck3.FOS d1Buck4.FOS], [], 2);
+minFOSD2 = min([d2FOS.FOS_tens d2FOS.FOS_comp ...
+    d2FOS.FOS_shear d2FOS.FOS_glue ...
+    d1Buck1.FOS d1Buck2.FOS ...
+    d1Buck3.FOS d1Buck4.FOS], [], 2);
+
+figure("Name", "Overall FOS")
+
+plot(x, minFOSD1, 'b', 'LineWidth', 1.5);
+hold on;
+
+plot(x, minFOSD2, 'r--', 'LineWidth', 1.5);
+
+yline(1, 'w:');
+
+xlabel('Position (mm)');
+ylabel('FOS');
+title('Overall FOS');
+
+xlim([0 1200]);
+
+% Focus on critical FOS values
+ylim([0.5, 0.1 + max(max(minFOSD1), max(minFOSD2))]);
+
+grid on;
 
 %% Print Results
 
