@@ -37,9 +37,6 @@ function result = buckling_case1(sigmaTop, geometry, material)
     
     % Avoid dividing by near-zero applied stresses
     mask = sigmaTop > 1e-10;
-
-    size(sigmaCr)
-    size(sigmaTop(mask))
     
     FOS(mask) = sigmaCr(mask) ./ sigmaTop(mask);
     
