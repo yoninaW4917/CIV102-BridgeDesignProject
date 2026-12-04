@@ -407,6 +407,6 @@ Before finalizing results, verify the actual saved `main.m` calls the nonuniform
 
 Future work includes calculating diaphragm matboard consumption, evaluating joints and support bearing, validating the plate-buckling approximations with physical tests, and reconciling numerical predictions against observed bridge performance.
 
-![Release](https://img.shields.io/badge/release-v1.0.0-blue)
+![Release](https://img.shields.io/badge/release-v1.1.0-blue)
 ![Language](https://img.shields.io/badge/language-MATLAB-orange)
 ![Status](https://img.shields.io/badge/status-development-yellow)
